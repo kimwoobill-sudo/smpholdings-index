@@ -894,6 +894,37 @@ function mReport(){
  panel('So sánh KPI',mChart(),true)+
  detailPanel(rows)+rankingPanel();
 }
+function accountingKey(r){
+ return JSON.stringify([r.company,r.year,r.month,String(r.customer??'').trim().normalize('NFC').toLocaleLowerCase('vi'),revenueTypeOf(r),priceCents(r.amount),r.settledQty??null,r.carryQty??null,r.carryAmount==null?null:priceCents(r.carryAmount),String(r.note??'').trim().normalize('NFC')]);
+}
+function distinctAccounting(rows,seen=new Set()){
+ const kept=[],duplicates=[];
+ for(const row of rows){
+  const key=accountingKey(row);
+  if(seen.has(key))duplicates.push(row);
+  else{seen.add(key);kept.push(row)}
+ }
+ return {kept,duplicates};
+}
+function currentAccountingDuplicates(){
+ const rows=monthly().rows.filter(r=>r.type==='settledRevenue'&&r.company===mPlant()&&r.year===reportYear&&(!reportMonth||r.month===reportMonth));
+ return distinctAccounting(rows).duplicates;
+}
+function accountingDuplicateNotice(){
+ const duplicates=currentAccountingDuplicates();
+ if(!duplicates.length)return '';
+ const amount=sum(duplicates,r=>priceCents(r.amount))/100;
+ return '<div class="notice">Có '+num(duplicates.length)+' dòng doanh thu trùng hoàn toàn, trị giá '+esc(money(amount))+'. '+mButton('accounting-dedupe','Rà soát và xóa dòng trùng')+'</div>';
+}
+function requestAccountingDedupe(){
+ const duplicates=currentAccountingDuplicates();
+ if(!duplicates.length)return;
+ const amount=sum(duplicates,r=>priceCents(r.amount))/100;
+ pendingMonthlyDelete={scope:data,company:mPlant(),duplicates};
+ $('monthlyDeleteText').textContent='Xóa '+num(duplicates.length)+' bản sao trùng hoàn toàn trong '+(reportMonth?'tháng '+reportMonth+'/':'năm ')+reportYear+' của '+companyName(mPlant())+'? Hệ thống giữ một dòng cho mỗi nhóm trùng. Tổng doanh thu của kỳ sẽ giảm '+money(amount)+'.';
+ $('monthlyDeleteConfirm').hidden=false;
+ $('monthlyDelete').showModal();
+}
 function mInput(){
  const rows=monthly().rows.filter(r=>r.company===mPlant()&&r.year===reportYear&&(!reportMonth||r.month===reportMonth));
  const latest=rows.some(r=>r.type===monthlyKind)?null:latestMonthlyRow(monthlyKind);
@@ -902,7 +933,7 @@ function mInput(){
  const revenueHelp=monthlyKind==='settledRevenue'?'<p>Dòng phát sinh cần Năm, Tháng, Khách hàng, Loại doanh thu và Số tiền. Có thể bỏ dòng doanh thu phế hoặc doanh thu khác không phát sinh, hoặc để Số tiền trống. Các cột số lượng chốt và chuyển kỳ có thể để trống.</p>':monthlyKind==='revenue'?'<p>Dữ liệu dự tính theo sản lượng × đơn giá, dùng để đối chiếu và lập dự toán.</p>':'';
  return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" value="'+reportYear+'"></label>'+selectFilter('mMonth','Tháng',String(reportMonth),[opt('0','Cả năm'),...monthLabels.map((m,i)=>opt(String(i+1),m))])+selectFilter('mDetail','Nhóm chỉ số',monthlyKind,Object.entries(monthlyKinds))+'</div>'+
  '<div class="actions">'+mButton('add','+ Nhập tay','primary','data-list="rows"')+mButton('template','Tải mẫu Excel')+mButton('upload','Nhập Excel')+'</div><p>Tệp Excel sẽ được nhập vào <strong>'+esc(companyName(mPlant()))+'</strong>.</p>'+revenueHelp+'</section>'+
- '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(accountingTotal===null?'':'<p><strong>Tổng doanh thu kế toán: '+esc(mFormat('revenue',accountingTotal))+'</strong></p>')+(monthlyKind==='settledRevenue'&&reportMonth?carrySummary(rows):'')+outside+mTable(rows,monthlyKind,true)+'</section>';
+ '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(accountingTotal===null?'':'<p><strong>Tổng doanh thu kế toán: '+esc(mFormat('revenue',accountingTotal))+'</strong></p>')+(monthlyKind==='settledRevenue'?accountingDuplicateNotice()+(reportMonth?carrySummary(rows):''):'')+outside+mTable(rows,monthlyKind,true)+'</section>';
 }
 let modelQuery='';
 const modelSearchKey=x=>String(x).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim();
@@ -1043,6 +1074,7 @@ document.addEventListener('click',e=>{
  if(action==='plant')openEditor('companies');
  if(action==='definition')openDefinition(value);
  if(action==='remove')requestMonthlyDelete(list,id);
+ if(action==='accounting-dedupe')requestAccountingDedupe();
  if(action==='delete-confirm')confirmMonthlyDelete();
  if(action==='delete-cancel'){pendingMonthlyDelete=null;$('monthlyDelete').close()}
  if(action==='template')mTemplate(list==='models'?'models':monthlyKind).catch(err=>say('Không thể tải mẫu Excel. '+err.message));
@@ -1070,13 +1102,16 @@ async function confirmMonthlyDelete(){
  const action=pendingMonthlyDelete;
  if(!action||action.scope!==data||action.company!==mPlant())return;
  const master=action.legacy?data:monthly();
- if(action.archive){
+ if(action.duplicates){
+  const duplicateIds=new Set(action.duplicates.map(r=>r.id));
+  master.rows=master.rows.filter(r=>!duplicateIds.has(r.id));
+ }else if(action.archive){
   const item=master[action.list].find(r=>r.id===action.id);
   if(item)item.archived=true;
  }else master[action.list]=master[action.list].filter(r=>r.id!==action.id);
  pendingMonthlyDelete=null;
  modelImport=null;
- const saved=await save();$('monthlyDelete').close();render();say(saved?(action.archive?'Đã ẩn mục khỏi danh mục.':'Đã xóa.'):'');
+ const saved=await save();$('monthlyDelete').close();render();say(saved?(action.duplicates?'Đã xóa '+num(action.duplicates.length)+' dòng doanh thu trùng.':action.archive?'Đã ẩn mục khỏi danh mục.':'Đã xóa.'):'');
 }
 const mHeaders={
  models:['Khách hàng','Model','Chủng loại','Đơn giá (VND / SP)'],
@@ -1331,9 +1366,11 @@ monthUpload.addEventListener('change',async e=>{
   if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
   const rows=await xlsxRows(file);
   if(cloudBusy||sourceData!==data||c!==mPlant()||kind!==monthlyKind)throw Error('Nhà máy hoặc nhóm chỉ số đã thay đổi. Hãy chọn lại tệp.');
-  const records=importMonthRows(kind,rows,c);
-  if(!records.length){say('Tệp không có dòng phát sinh cần nhập.');return}
-  if(!confirm('Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?'))return;
+  const parsed=importMonthRows(kind,rows,c);
+  const {kept:records,duplicates}=kind==='settledRevenue'?distinctAccounting(parsed,new Set(monthly().rows.filter(r=>r.type===kind&&r.company===c).map(accountingKey))):{kept:parsed,duplicates:[]};
+  const skipped=duplicates.length?' Đã bỏ qua '+num(duplicates.length)+' dòng trùng.':'';
+  if(!records.length){say(skipped.trim()||'Tệp không có dòng phát sinh cần nhập.');return}
+  if(!confirm('Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?'+skipped))return;
   monthly().rows.push(...records);
   const saved=await save();
   const years=[...new Set(records.map(r=>r.year))].sort((a,b)=>a-b);
@@ -1343,7 +1380,7 @@ monthUpload.addEventListener('change',async e=>{
    reportMonth=months.size===1?[...months][0]:0;
   }
   render();
-  say(saved?'Đã lưu '+num(records.length)+' dòng lên Supabase · Năm '+years.join(', ')+'. Đang xem '+(reportMonth?'tháng '+reportMonth+'/':'năm ')+reportYear+'.':'');
+  say(saved?'Đã lưu '+num(records.length)+' dòng lên Supabase · Năm '+years.join(', ')+'. Đang xem '+(reportMonth?'tháng '+reportMonth+'/':'năm ')+reportYear+'.'+skipped:'');
  }catch(err){say('Không thể nhập Excel. '+err.message)}
 });
 function validateMonthly(raw,checked){
