@@ -80,7 +80,7 @@
 .kpi-meter.warning{--signal:#8c4300;--track:#ffe8bf}
 .kpi-meter.missed{--signal:#a12620;--track:#f9dcd9}
 .kpi-meter.no-data{--signal:#5b6479;--track:#e5e8ef}
-.kpi-meter-caption{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:.76rem;font-weight:750;line-height:1.2}
+.kpi-meter-year{font-size:.75rem;color:var(--muted);line-height:1.25;font-weight:650}.kpi-meter-caption{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:.76rem;font-weight:750;line-height:1.2}
 .kpi-track,.kpi-pair-track{display:block;height:7px;border-radius:99px;background:var(--track,#e5e8f3);overflow:hidden}
 .kpi-track i,.kpi-pair-track i{display:block;height:100%;border-radius:99px;background:var(--signal,#2e4284)}
 .kpi-comparison-dialog{max-width:525px}
@@ -1636,7 +1636,9 @@ function goalMeter(r){
  const used=r.t.direction==='max'&&r.threshold>0&&r.actual!=null;
  const percentage=r.actual==null?null:used?Math.max(0,r.actual/r.threshold*100):r.t.direction==='max'?null:r.percent;
  const width=percentage==null?(r.hit?100:0):Math.min(100,Math.max(0,percentage));
- return '<span class="kpi-meter '+status+'"><span class="kpi-meter-caption"><span>'+labels[status]+'</span>'+(percentage==null?'':'<span>'+esc(rateText(percentage))+(used?' giới hạn':r.through&&r.through<12?' lũy kế':'')+'</span>')+'</span><span class="kpi-track" aria-hidden="true"><i style="width:'+width+'%"></i></span></span>';
+ const annual=!reportMonth&&r.through&&r.actual!=null?(r.t.direction==='max'?(r.t.value>0?Math.max(0,r.actual/r.t.value*100):null):targetProgress(r.t,r.actual).percent):null;
+ const annualLine=annual==null?'':'<span class="kpi-meter-year">'+esc(rateText(annual))+(r.t.direction==='max'?' giới hạn năm':' kế hoạch năm')+'</span>';
+ return '<span class="kpi-meter '+status+'"><span class="kpi-meter-caption"><span>'+labels[status]+'</span>'+(percentage==null?'':'<span>'+esc(rateText(percentage))+(used?(r.through?' giới hạn lũy kế':' giới hạn'):r.through?' lũy kế':'')+'</span>')+'</span><span class="kpi-track" aria-hidden="true"><i style="width:'+width+'%"></i></span>'+annualLine+'</span>';
 }
 function mobileKpiValue(key,value){
  const unit=measureSetting(key).unit;
