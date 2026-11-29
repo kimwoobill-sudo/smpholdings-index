@@ -1573,8 +1573,20 @@ function targetRecord(src,c,id){
  return t;
 }
 function targetEvaluation(t,rows){
- const actual=mMeasure(rows,t.key);
- return {actual,...targetProgress(t,actual)};
+ const prorated=['revenue','expense','profit','pending','output','settledOutput'].includes(t.key)||customMetric(t.key)?.method==='Tổng';
+ if(!prorated){
+  const actual=mMeasure(rows,t.key);
+  return {actual,threshold:t.value,through:null,...targetProgress(t,actual)};
+ }
+ const latest=groupBy(rows,r=>r.month).reduce((last,[month,items])=>mMeasure(items,t.key)!=null?Math.max(last,month):last,0);
+ const actual=latest?mMeasure(rows.filter(r=>r.month<=latest),t.key):null;
+ const threshold=latest?t.value*latest/12:null;
+ return {actual,threshold,through:latest||null,...targetProgress({...t,value:threshold},actual)};
+}
+function targetThresholdLabel(r,key){
+ if(r.threshold===null)return '—';
+ const value=(r.t.direction==='min'?'≥ ':'≤ ')+mFormat(key,r.threshold);
+ return r.through&&r.through<12?value+' · đến T'+r.through:value;
 }
 function targetProgress(t,actual){
  if(actual==null)return {percent:null,hit:false};
@@ -1601,8 +1613,8 @@ function factoryEvaluation(c,year,through){
 function goalStatus(r){
  if(r.actual===null)return ['no-data','Chưa có dữ liệu'];
  if(r.hit)return ['met','Đạt'];
- const ended=(!reportMonth||reportMonth===12)&&today()>String(reportYear)+'-12-31';
- return ended?['missed','Không đạt mục tiêu năm']:['warning','Cảnh báo · Chưa đạt mục tiêu năm'];
+ const ended=(r.through!=null?r.through===12:!reportMonth||reportMonth===12)&&today()>String(reportYear)+'-12-31';
+ return ended?['missed','Không đạt mục tiêu năm']:['warning',r.through&&r.through<12?'Chưa đạt mục tiêu lũy kế':'Cảnh báo · Chưa đạt mục tiêu năm'];
 }
 function matchedYearMonths(year){
  const now=today(),currentYear=Number(now.slice(0,4));
@@ -1621,10 +1633,10 @@ function goalMeter(r){
  if(!r)return '<span class="kpi-meter no-data"><span class="kpi-meter-caption">Chưa đặt mục tiêu</span><span class="kpi-track" aria-hidden="true"></span></span>';
  const [status]=goalStatus(r);
  const labels={met:'✓ Đạt',warning:'! Chưa đạt',missed:'! Không đạt','no-data':'Chưa có số'};
- const used=r.t.direction==='max'&&r.t.value>0&&r.actual!=null;
- const percentage=r.actual==null?null:used?Math.max(0,r.actual/r.t.value*100):r.t.direction==='max'?null:r.percent;
+ const used=r.t.direction==='max'&&r.threshold>0&&r.actual!=null;
+ const percentage=r.actual==null?null:used?Math.max(0,r.actual/r.threshold*100):r.t.direction==='max'?null:r.percent;
  const width=percentage==null?(r.hit?100:0):Math.min(100,Math.max(0,percentage));
- return '<span class="kpi-meter '+status+'"><span class="kpi-meter-caption"><span>'+labels[status]+'</span>'+(percentage==null?'':'<span>'+esc(rateText(percentage))+(used?' giới hạn':'')+'</span>')+'</span><span class="kpi-track" aria-hidden="true"><i style="width:'+width+'%"></i></span></span>';
+ return '<span class="kpi-meter '+status+'"><span class="kpi-meter-caption"><span>'+labels[status]+'</span>'+(percentage==null?'':'<span>'+esc(rateText(percentage))+(used?' giới hạn':r.through&&r.through<12?' lũy kế':'')+'</span>')+'</span><span class="kpi-track" aria-hidden="true"><i style="width:'+width+'%"></i></span></span>';
 }
 function mobileKpiValue(key,value){
  const unit=measureSetting(key).unit;
@@ -1657,7 +1669,7 @@ function showKpiComparison(key){
  if(!reportMonth)comparisons.push(samePeriodComparison(key,matchedYearMonths(reportYear),reportYear-1));
  $('kpiDialogTitle').textContent=measureLabel(key);
  $('kpiDialogBody').innerHTML='<strong class="kpi-dialog-value">'+esc(mFormat(key,value))+'</strong>'+
- (target?'<div class="kpi-dialog-target"><small class="kpi-target-exact">Mục tiêu năm · '+(target.t.direction==='min'?'≥ ':'≤ ')+esc(mFormat(key,target.t.value))+'</small>'+goalMeter(target)+'</div>':'')+
+ (target?'<div class="kpi-dialog-target"><small class="kpi-target-exact">Mục tiêu năm · '+(target.t.direction==='min'?'≥ ':'≤ ')+esc(mFormat(key,target.t.value))+'</small>'+(target.through&&target.through<12?'<small class="kpi-target-exact">Lũy kế · '+esc(targetThresholdLabel(target,key))+'</small>':'')+goalMeter(target)+'</div>':'')+
  comparisons.map(([label,a,b])=>kpiPair(key,label,a,b)).join('')+
  mButton('detail','Xem biểu đồ và chi tiết','primary','data-value="'+esc(key)+'"');
  $('kpiComparisonDialog').showModal();
@@ -1728,9 +1740,9 @@ function rankingPanel(){
  const plant=factoryEvaluation(company,reportYear,reportMonth);
  const key=detailMetric,r=plant.results.find(x=>x.t.key===key);
  const actual=r?.actual??mMeasure(annualRows(company,reportYear,reportMonth),key);
- const row=[esc(companyName(company)),r?esc((r.t.direction==='min'?'≥ ':'≤ ')+mFormat(key,r.t.value)):'—',esc(mFormat(key,actual)),r?rateText(r.percent):'—',r?goalBadge(r):'Chưa đặt mục tiêu',r?(r.t.use==='rank'?'Tính điểm':'Nội bộ'):'—'];
+ const row=[esc(companyName(company)),r?esc(targetThresholdLabel(r,key)):'—',esc(mFormat(key,actual)),r?rateText(r.percent):'—',r?goalBadge(r):'Chưa đặt mục tiêu',r?(r.t.use==='rank'?'Tính điểm':'Nội bộ'):'—'];
  const percent=plant.score===null?null:plant.score*10;
- return '<section class="panel comparison-panel"><h2>Mục tiêu năm '+reportYear+' · '+esc(measureLabel(key))+'</h2>'+table(['Nhà máy','Mục tiêu','Kết quả lũy kế','Hoàn thành','Đánh giá','Phạm vi'],[row])+'</section>'+
+ return '<section class="panel comparison-panel"><h2>Mục tiêu năm '+reportYear+' · '+esc(measureLabel(key))+'</h2>'+table(['Nhà máy','Mục tiêu áp dụng','Kết quả lũy kế','Hoàn thành','Đánh giá','Phạm vi'],[row])+'</section>'+
  '<section class="panel comparison-panel"><h2>Kết quả mục tiêu KPI · '+reportYear+'</h2><p>'+esc(reportMonth?'Tạm tính đến hết tháng '+reportMonth:'Theo dữ liệu đã nhập của cả năm')+'</p><div class="smp-summary"><strong>'+esc(companyName(company))+'</strong><span>'+num(plant.done)+' / '+num(plant.rated.length)+' KPI tính điểm đã đạt</span><strong>'+(percent===null?'Chưa có điểm':rateText(percent)+' mục tiêu đã đạt · '+num(plant.score)+' / 10 điểm')+'</strong></div></section>';
 }
 function targetsMaster(c){
