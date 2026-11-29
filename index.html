@@ -1426,9 +1426,9 @@ const lowMeasures=new Set(['expense','unplan','pending','iqc']);
 const targetDirections=[opt('min','Tối thiểu (càng cao càng tốt)'),opt('max','Tối đa (càng thấp càng tốt)')];
 const targetUses=[opt('rank','Tính vào xếp hạng'),opt('internal','Theo dõi nội bộ')];
 let detailMetric='revenue',detailDimension='';
-document.head.insertAdjacentHTML('beforeend','<style>.samsung-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(130px,1fr);gap:8px;overflow-x:auto;padding:5px 0 9px}.samsung-chart article{border:1px solid #d8dcee;border-radius:8px;padding:8px}.samsung-chart h3,.samsung-yoy h3{font-size:1rem;margin:0 0 8px}.samsung-value{display:grid;gap:3px;margin-top:9px;font-size:.88rem}.samsung-value strong{overflow-wrap:anywhere}.samsung-value .group-track{height:5px}.samsung-yoy{margin-top:15px}.metric-strip{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 9px;margin-bottom:4px}.metric-strip button{flex:none;white-space:nowrap;font-size:.88rem}.metric-strip button.active{background:#2e4284;color:white;border-color:#2e4284;border-bottom:3px solid #f1921f}.plant-breakdown{border:1px solid #d8dcee;border-radius:9px;padding:12px;margin-top:12px}.plant-breakdown h3{margin:0;font-size:1rem}.smp-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:10px 0;padding:10px 12px;background:#eef0f9;border-radius:8px}.smp-summary strong{color:#2e4284}.kpi-link{display:block;text-align:left;width:100%;background:none;border:0;padding:0;color:inherit;font-weight:700}.kpi-link:hover{text-decoration:underline}.kpi-comps{display:grid;gap:5px;margin-top:10px}.kpi-comp{display:grid;gap:1px;border-top:1px solid #e4e7f3;padding-top:5px}.kpi-comp b{font-size:.85rem;color:#2e4284}.kpi-comp .down{color:#8c4300}.target-summary{margin-top:10px;padding:8px;background:#eef0f9;border-radius:7px;display:grid;gap:4px}.target-summary b{font-size:.85rem}.comparison-panel{margin-top:14px}.group-chart{display:grid;gap:9px;margin-top:14px}.group-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}.group-line span,.group-line strong{overflow-wrap:anywhere}.group-track{grid-column:1/-1;background:#eef0f9;border-radius:5px;height:9px;overflow:hidden}.group-fill{display:block;background:#2e4284;height:100%;border-radius:5px}.group-fill.negative{background:#f1921f}.rank-score{font-weight:800}.target-badge{padding:4px 8px;border-radius:999px;background:#eef0f9;color:#2e4284;white-space:nowrap;font-size:.85rem;font-weight:750}.target-badge.pending{background:#fff1dc;color:#754100}.rank-note{margin-top:10px}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.samsung-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(130px,1fr);gap:8px;overflow-x:auto;padding:5px 0 9px}.samsung-chart article{border:1px solid #d8dcee;border-radius:8px;padding:8px}.samsung-chart h3,.samsung-yoy h3{font-size:1rem;margin:0 0 8px}.samsung-value{display:grid;gap:3px;margin-top:9px;font-size:.88rem}.samsung-value strong{overflow-wrap:anywhere}.samsung-value .group-track{height:5px}.samsung-yoy{margin-top:15px}.metric-strip{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 9px;margin-bottom:4px}.metric-strip button{flex:none;white-space:nowrap;font-size:.88rem}.metric-strip button.active{background:#2e4284;color:white;border-color:#2e4284;border-bottom:3px solid #f1921f}.plant-breakdown{border:1px solid #d8dcee;border-radius:9px;padding:12px;margin-top:12px}.plant-breakdown h3{margin:0;font-size:1rem}.smp-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:10px 0;padding:10px 12px;background:#eef0f9;border-radius:8px}.smp-summary strong{color:#2e4284}.kpi-link{display:block;text-align:left;width:100%;background:none;border:0;padding:0;color:inherit;font-weight:700}.kpi-link:hover{text-decoration:underline}.kpi-comps{display:grid;gap:5px;margin-top:10px}.kpi-comp{display:grid;gap:1px;border-top:1px solid #e4e7f3;padding-top:5px}.kpi-comp b{font-size:.85rem;color:#2e4284}.kpi-comp .down{color:#8c4300}.target-summary{margin-top:10px;padding:8px;background:#eef0f9;border-radius:7px;display:grid;gap:4px}.target-summary b{font-size:.85rem}.target-summary.warning,.target-summary.missed{border:1px solid;border-inline-start-width:4px}.target-summary.warning,.target-badge.warning{background:#fff1dc;color:#754100;border-color:#e49c43}.target-summary.missed,.target-badge.missed{background:#fce8e7;color:#8c2520;border-color:#d77972}.target-summary.warning small,.target-summary.missed small{color:inherit}.target-summary.met,.target-badge.met{background:#eaf1fb;color:#203d75}.target-badge.no-data{background:#f2f3f7;color:#485472}.comparison-panel{margin-top:14px}.group-chart{display:grid;gap:9px;margin-top:14px}.group-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}.group-line span,.group-line strong{overflow-wrap:anywhere}.group-track{grid-column:1/-1;background:#eef0f9;border-radius:5px;height:9px;overflow:hidden}.group-fill{display:block;background:#2e4284;height:100%;border-radius:5px}.group-fill.negative{background:#f1921f}.rank-score{font-weight:800}.target-badge{padding:4px 8px;border-radius:999px;background:#eef0f9;color:#2e4284;white-space:nowrap;font-size:.85rem;font-weight:750}.target-badge.pending{background:#fff1dc;color:#754100}.rank-note{margin-top:10px}</style>');
 function comparePeriods(){
- if(!reportMonth)return [['So với năm kế tiếp',reportYear+1,0]];
+ if(!reportMonth)return [['So với năm trước ('+(reportYear-1)+')',reportYear-1,0]];
  return [
   ['So với tháng trước',reportMonth===1?reportYear-1:reportYear,reportMonth===1?12:reportMonth-1],
   ['So với cùng kỳ năm trước',reportYear-1,reportMonth]
@@ -1485,21 +1485,43 @@ function factoryEvaluation(c,year,through){
  const hasData=rated.some(r=>r.actual!==null);
  return {c,results,rated,done,score:rated.length&&hasData?10*done/rated.length:null};
 }
+function goalStatus(r){
+ if(r.actual===null)return ['no-data','Chưa có dữ liệu'];
+ if(r.hit)return ['met','Đạt'];
+ const ended=(!reportMonth||reportMonth===12)&&today()>String(reportYear)+'-12-31';
+ return ended?['missed','Không đạt mục tiêu năm']:['warning','Cảnh báo · Chưa đạt mục tiêu năm'];
+}
 function targetCard(key,plants){
  const results=plants.flatMap(p=>p.results.filter(r=>r.t.key===key));
  if(!results.length)return '<div class="target-summary"><small>Chưa đặt mục tiêu năm</small></div>';
  if(results.length===1&&(company!=='all'||data.companies.length===1)){
-  const r=results[0];
-  return '<div class="target-summary"><small>Mục tiêu năm · '+(r.t.direction==='min'?'≥ ':'≤ ')+esc(mFormat(key,r.t.value))+'</small><b>'+esc(r.actual==null?'Chưa có kết quả lũy kế':rateText(r.percent)+' hoàn thành · '+(r.hit?'Đạt':'Chưa đạt'))+'</b></div>';
+  const r=results[0],[status,label]=goalStatus(r);
+  return '<div class="target-summary '+status+'"><small>Mục tiêu năm · '+(r.t.direction==='min'?'≥ ':'≤ ')+esc(mFormat(key,r.t.value))+'</small><b>'+esc(label)+'</b>'+(r.actual===null?'':'<small>'+esc(rateText(r.percent))+' hoàn thành</small>')+'</div>';
  }
  return '<div class="target-summary"><small>Mục tiêu năm theo nhà máy</small><b>'+results.filter(r=>r.hit).length+' / '+results.length+' nhà máy đã đạt</b></div>';
+}
+function matchedYearMonths(year){
+ const now=today(),currentYear=Number(now.slice(0,4));
+ const last=year<currentYear?12:year===currentYear?Number(now.slice(5,7)):0;
+ return Array.from({length:last},(_,i)=>i+1).map(month=>({month,current:mRowScope(year,month),prior:mRowScope(year-1,month)}));
+}
+function samePeriodComparison(key,months,priorYear){
+ const matched=months.filter(p=>mMeasure(p.current,key)!=null&&mMeasure(p.prior,key)!=null);
+ if(!matched.length)return ['So với cùng kỳ năm trước ('+priorYear+')',null,null];
+ const sequence=matched.map(p=>p.month);
+ const contiguous=sequence.every((m,i)=>i===0||m===sequence[i-1]+1);
+ const label=sequence.length===1?'tháng '+sequence[0]:contiguous?'tháng '+sequence[0]+'–'+sequence.at(-1):'tháng '+sequence.join(', ');
+ return ['So với cùng kỳ '+priorYear+' · '+label,mMeasure(matched.flatMap(p=>p.current),key),mMeasure(matched.flatMap(p=>p.prior),key)];
 }
 function kpiReportCards(rows){
  const plants=data.companies.filter(c=>c.id===company).map(c=>factoryEvaluation(c.id,reportYear,reportMonth));
  const comparators=comparePeriods().map(([label,y,m])=>[label,mRowScope(y,m)]);
+ const matching=reportMonth?null:matchedYearMonths(reportYear);
  return measureOptions().map(([k,label])=>{
   const current=mMeasure(rows,k);
-  const change=comparators.map(([period,values])=>{const [str,cls]=describeDelta(k,current,mMeasure(values,k));return '<div class="kpi-comp"><small>'+esc(period)+'</small><b class="'+cls+'">'+esc(str)+'</b></div>'}).join('');
+  const comparisons=comparators.map(([period,values])=>[period,current,mMeasure(values,k)]);
+  if(matching)comparisons.push(samePeriodComparison(k,matching,reportYear-1));
+  const change=comparisons.map(([period,value,base])=>{const [str,cls]=describeDelta(k,value,base);return '<div class="kpi-comp"><small>'+esc(period)+'</small><b class="'+cls+'">'+esc(str)+'</b></div>'}).join('');
   return '<article class="tile">'+mButton('detail',label,'kpi-link','data-value="'+k+'"')+'<strong>'+esc(mFormat(k,current))+'</strong><div class="kpi-comps">'+change+'</div>'+targetCard(k,plants)+'</article>';
  }).join('');
 }
@@ -1557,8 +1579,8 @@ function detailPanel(rows){
  return '<section id="mBreakdown" class="panel comparison-panel" tabindex="-1"><h2>Chi tiết theo nhà máy</h2><div class="monthly-controls">'+selectFilter('mFocus','Chỉ số',detailMetric,measureOptions())+(dimensions.length>1?selectFilter('mDimension','Nhóm theo',dimension,dimensions.map(k=>opt(k,dimensionLabels[k]))):'')+sort+'</div><p>'+esc(customMetric(detailMetric)?.method??measureSetting(detailMetric).description)+'</p>'+charts+'</section>';
 }
 function goalBadge(r){
- const label=r.actual===null?'Chưa có dữ liệu':r.hit?'Đạt':'Chưa đạt';
- return '<span class="target-badge '+(r.hit?'':'pending')+'">'+label+'</span>';
+ const [status,label]=goalStatus(r);
+ return '<span class="target-badge '+status+'">'+esc(label)+'</span>';
 }
 function rankingPanel(){
  const plant=factoryEvaluation(company,reportYear,reportMonth);
