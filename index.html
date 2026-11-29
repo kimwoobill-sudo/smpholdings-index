@@ -896,11 +896,13 @@ function mReport(){
 }
 function mInput(){
  const rows=monthly().rows.filter(r=>r.company===mPlant()&&r.year===reportYear&&(!reportMonth||r.month===reportMonth));
+ const latest=rows.some(r=>r.type===monthlyKind)?null:latestMonthlyRow(monthlyKind);
+ const outside=latest?'<div class="notice">Kỳ đang lọc chưa có dữ liệu cho nhóm này. Kỳ gần nhất có dữ liệu: '+latest.month+'/'+latest.year+' '+mButton('latest-month','Mở kỳ gần nhất')+'</div>':'';
  const accountingTotal=monthlyKind==='settledRevenue'?mMeasure(rows,'revenue'):null;
  const revenueHelp=monthlyKind==='settledRevenue'?'<p>Dòng phát sinh cần Năm, Tháng, Khách hàng, Loại doanh thu và Số tiền. Có thể bỏ dòng doanh thu phế hoặc doanh thu khác không phát sinh, hoặc để Số tiền trống. Các cột số lượng chốt và chuyển kỳ có thể để trống.</p>':monthlyKind==='revenue'?'<p>Dữ liệu dự tính theo sản lượng × đơn giá, dùng để đối chiếu và lập dự toán.</p>':'';
  return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" value="'+reportYear+'"></label>'+selectFilter('mMonth','Tháng',String(reportMonth),[opt('0','Cả năm'),...monthLabels.map((m,i)=>opt(String(i+1),m))])+selectFilter('mDetail','Nhóm chỉ số',monthlyKind,Object.entries(monthlyKinds))+'</div>'+
  '<div class="actions">'+mButton('add','+ Nhập tay','primary','data-list="rows"')+mButton('template','Tải mẫu Excel')+mButton('upload','Nhập Excel')+'</div><p>Tệp Excel sẽ được nhập vào <strong>'+esc(companyName(mPlant()))+'</strong>.</p>'+revenueHelp+'</section>'+
- '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(accountingTotal===null?'':'<p><strong>Tổng doanh thu kế toán: '+esc(mFormat('revenue',accountingTotal))+'</strong></p>')+(monthlyKind==='settledRevenue'&&reportMonth?carrySummary(rows):'')+mTable(rows,monthlyKind,true)+'</section>';
+ '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(accountingTotal===null?'':'<p><strong>Tổng doanh thu kế toán: '+esc(mFormat('revenue',accountingTotal))+'</strong></p>')+(monthlyKind==='settledRevenue'&&reportMonth?carrySummary(rows):'')+outside+mTable(rows,monthlyKind,true)+'</section>';
 }
 let modelQuery='';
 const modelSearchKey=x=>String(x).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim();
@@ -952,6 +954,7 @@ function renderMonthly(){
  document.querySelectorAll('nav button').forEach(btn=>{btn.classList.toggle('active',btn.dataset.view==='overview');btn.setAttribute('aria-current',btn.dataset.view==='overview'?'page':'false')});
  $('toolbar').innerHTML='<div class="actions" aria-label="Khu vực Tổng quan">'+Object.entries(labels).map(([k,label])=>mButton('tab',label,k===monthlyTab?'primary':'','data-value="'+k+'" aria-pressed="'+(k===monthlyTab)+'"')).join('')+'</div><div class="spacer"></div>'+selectFilter('mSite','Nhà máy',company,fromList(data.companies))+(monthlyTab==='master'?mButton('plant','+ Thêm nhà máy'):'');
  $('content').innerHTML=monthlyTab==='report'?mReport():monthlyTab==='input'?mInput():mMasterView();
+ rememberCloudView();
 }
 function monthlyFilter(e){
  const {id,value}=e.target;
@@ -1044,6 +1047,7 @@ document.addEventListener('click',e=>{
  if(action==='delete-cancel'){pendingMonthlyDelete=null;$('monthlyDelete').close()}
  if(action==='template')mTemplate(list==='models'?'models':monthlyKind).catch(err=>say('Không thể tải mẫu Excel. '+err.message));
  if(action==='upload')monthUpload.click();
+ if(action==='latest-month'){const r=latestMonthlyRow(monthlyKind);if(r){reportYear=r.year;reportMonth=r.month;render();say()}}
  if(action==='export-models')exportModels().catch(err=>say('Không thể xuất Excel. '+err.message));
  if(action==='model-import-apply')commitModelImport();
  if(action==='model-import-cancel'){modelImport=null;render()}
@@ -1326,14 +1330,20 @@ monthUpload.addEventListener('change',async e=>{
  try{
   if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
   const rows=await xlsxRows(file);
-  if(sourceData!==data||c!==mPlant())throw Error('Nhà máy hoặc dữ liệu đang xem đã thay đổi. Hãy chọn lại tệp.');
+  if(cloudBusy||sourceData!==data||c!==mPlant()||kind!==monthlyKind)throw Error('Nhà máy hoặc nhóm chỉ số đã thay đổi. Hãy chọn lại tệp.');
   const records=importMonthRows(kind,rows,c);
   if(!records.length){say('Tệp không có dòng phát sinh cần nhập.');return}
   if(!confirm('Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?'))return;
   monthly().rows.push(...records);
-  reportYear=records[0].year;
-  reportMonth=records.every(r=>r.year===records[0].year&&r.month===records[0].month)?records[0].month:0;
-  await save();render();say('Đã nhập '+num(records.length)+' dòng Excel.');
+  const saved=await save();
+  const years=[...new Set(records.map(r=>r.year))].sort((a,b)=>a-b);
+  if(saved){
+   reportYear=years.at(-1);
+   const months=new Set(records.filter(r=>r.year===reportYear).map(r=>r.month));
+   reportMonth=months.size===1?[...months][0]:0;
+  }
+  render();
+  say(saved?'Đã lưu '+num(records.length)+' dòng lên Supabase · Năm '+years.join(', ')+'. Đang xem '+(reportMonth?'tháng '+reportMonth+'/':'năm ')+reportYear+'.':'');
  }catch(err){say('Không thể nhập Excel. '+err.message)}
 });
 function validateMonthly(raw,checked){
@@ -1546,12 +1556,34 @@ function showLogin(){
  document.querySelector('.shell').hidden=true;
  $('cloudLogin').hidden=false;
 }
+function latestMonthlyRow(kind){
+ return monthly().rows.reduce((latest,r)=>r.company===mPlant()&&r.type===kind&&(!latest||r.year*12+r.month>latest.year*12+latest.month)?r:latest,null);
+}
+function rememberCloudView(){
+ if(!cloudReady||!cloudUser)return;
+ try{localStorage.setItem('smp-cloud-view:'+cloudUser.id,JSON.stringify({company,reportYear,reportMonth,monthlyKind,monthlyTab}));}catch{}
+}
+function restoreCloudView(user){
+ let prefs;
+ try{prefs=JSON.parse(localStorage.getItem('smp-cloud-view:'+user.id));}catch{}
+ if(prefs){
+  if(data.companies.some(c=>c.id===prefs.company))company=prefs.company;
+  if(Number.isInteger(prefs.reportYear)&&prefs.reportYear>=1900&&prefs.reportYear<=9999)reportYear=prefs.reportYear;
+  if(Number.isInteger(prefs.reportMonth)&&prefs.reportMonth>=0&&prefs.reportMonth<=12)reportMonth=prefs.reportMonth;
+  if(Object.hasOwn(monthlyKinds,prefs.monthlyKind))monthlyKind=prefs.monthlyKind;
+  if(['report','input','master'].includes(prefs.monthlyTab))monthlyTab=prefs.monthlyTab;
+ }else{
+  const latest=latestMonthlyRow('settledRevenue');
+  if(latest){reportYear=latest.year;reportMonth=latest.month}
+ }
+}
 async function loadCloud(user){
  const {data:row,error}=await cloudTable().select('payload').eq('owner_id',user.id).maybeSingle();
  if(error)throw error;
  const loaded=row?validateBackup(row.payload):blank();
  cloudUser=user;cloudHasRow=Boolean(row);cloudRevision=row?.payload?.cloudRevision??null;
  cloudSnapshot=structuredClone(loaded);actual=loaded;data=actual;demo=false;company=ilSungId();
+ restoreCloudView(user);
  cloudReady=true;storageError='';
  document.querySelector('.shell').hidden=false;$('cloudLogin').hidden=true;
  render();say(row?'Đã tải dữ liệu từ Supabase.':'Chưa có dữ liệu. Bạn có thể nhập mới hoặc khôi phục bản sao JSON.');
