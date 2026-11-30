@@ -1468,7 +1468,7 @@ function excelReportMonth(raw,year,date){
  if(y!==+year)throw Error('Cột Tháng có năm '+y+' khác cột Năm ('+year+').');
  return m;
 }
-function importMonthRows(kind,rows,c){
+function importMonthRows(kind,rows,c,warnings={blankExpense:0}){
  if(rows.length<2)throw Error('Tệp cần có tiêu đề và ít nhất một dòng dữ liệu.');
  const key=s=>String(s??'').trim().normalize('NFC').toLocaleLowerCase('vi');
  const header=rows[0].cells.map(key);
@@ -1491,6 +1491,7 @@ function importMonthRows(kind,rows,c){
  return rows.slice(1).map(({cells,line,dates})=>{
   try{
    const [year,rawMonth,...v]=indexes.map(i=>String(cells[i]??'').trim());
+   if(kind==='expense'&&!v[3]){warnings.blankExpense++;return null}
 
    const model=(name,customer,category)=>{
     const candidates=mMaster('models',c).filter(r=>!r.archived&&key(r.name)===key(name)&&(!customer||key(r.customer)===key(customer)));
@@ -1613,9 +1614,11 @@ monthUpload.addEventListener('change',async e=>{
   if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
   const rows=await xlsxRows(file);
   if(cloudBusy||sourceData!==data||c!==mPlant()||kind!==monthlyKind)throw Error('Nhà máy hoặc nhóm chỉ số đã thay đổi. Hãy chọn lại tệp.');
-  const parsed=importMonthRows(kind,rows,c);
+  const warnings={blankExpense:0};
+  const parsed=importMonthRows(kind,rows,c,warnings);
   const {kept:records,duplicates}=kind==='settledRevenue'?distinctAccounting(parsed,new Set(monthly().rows.filter(r=>r.type===kind&&r.company===c).map(accountingKey))):{kept:parsed,duplicates:[]};
-  const skipped=duplicates.length?' Đã bỏ qua '+num(duplicates.length)+' dòng trùng.':'';
+  const skipped=(duplicates.length?' Đã bỏ qua '+num(duplicates.length)+' dòng trùng.':'')+
+   (warnings.blankExpense?' Lưu ý: Bỏ qua '+num(warnings.blankExpense)+' dòng chi phí có ô Giá trị trống.':'');
   if(!records.length){say(skipped.trim()||'Tệp không có dòng phát sinh cần nhập.');return}
   if(!confirm('Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?'+skipped))return;
   monthly().rows.push(...records);
