@@ -683,9 +683,42 @@ function expenseVersion(item){
  const {id,company,key,kind,name,effective}=item;
  return {id,company,key,kind,name:name.trim(),effective};
 }
+const importedExpenseCatalog = [
+ ["Chính thức","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Sinh viên","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Thời vụ","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Người nước ngoài","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Các công ty khác hỗ trợ","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Chi phí thuê máy Viettech","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Chi phí bảo hiểm","Chi phí thay đổi","Chi phí Lương","2023-01-01"],
+ ["Chi phí xuất ăn","Chi phí thay đổi","Chi phí khác","2023-01-01"],
+ ["CP mua hàng","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí vật tư tiêu hao","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí văn phòng phẩm","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí khác","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí thuê xưởng","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí điện nước","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí thuê xe, xăng dầu..","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí quản trị","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí phúc lợi","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí bảo vệ","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí khai báo hải quan","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí điện thoại, sms, in ấn","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí xây dựng ERP","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí SMP Holding","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí sửa chữa, bảo dưỡng","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí lãi vay + phí ngân hàng","Chi phí cố định","Chi phí khác","2023-01-01"],
+ ["Chi phí thuế (thuế môn bài, thuế TNDN năm 2025)","Chi phí cố định","Chi phí khác","2023-01-01"]
+].map(([name,costType,costGroup,effective],index)=>({
+ id:'ils-expense-seed-'+(index+1),key:'ils-expense-seed-'+(index+1),company:'ils',name,costType,costGroup,effective
+}));
+function expenseItemHistory(c){
+ const saved=monthly().expenseItems.filter(r=>r.company===c);
+ return c==='ils'?[...importedExpenseCatalog,...saved]:saved;
+}
 function expenseItemsAt(c, cutoff){
  const active=new Map();
- for(const item of monthly().expenseItems){
+ for(const item of expenseItemHistory(c)){
   if(item.company===c&&item.effective<=cutoff&&(!active.has(item.key)||active.get(item.key).effective<item.effective))active.set(item.key,item);
  }
  return [...active.values()];
@@ -698,7 +731,7 @@ function expenseItem(item){
  return {id,key,company,costType,costGroup,name:name.trim(),effective};
 }
 function expenseCatalog(c){
- const history=monthly().expenseItems.filter(r=>r.company===c);
+ const history=expenseItemHistory(c);
  const rows=history.slice().sort((a,b)=>b.effective.localeCompare(a.effective)).map(r=>[
   esc(r.costType),esc(r.costGroup),esc(r.name),esc(displayDate(r.effective)),
   history.some(x=>x.key===r.key&&x.effective>r.effective)?'—':mButton('expense-version','Tạo phiên bản mới','','data-id="'+esc(r.key)+'"')
@@ -1243,7 +1276,7 @@ $('monthForm').addEventListener('submit',async e=>{
    row=expenseItem({...src,id,company:c,key:previous?.key??id});
    if(row.effective<today())throw Error('Chọn ngày hiệu lực từ hôm nay trở đi.');
    if(previous&&row.effective<=previous.effective)throw Error('Chọn ngày sau phiên bản gần nhất.');
-   const periods=new Set([row.effective,...monthly().expenseItems.filter(r=>r.company===c&&r.effective>row.effective).map(r=>r.effective)]);
+   const periods=new Set([row.effective,...expenseItemHistory(c).filter(r=>r.effective>row.effective).map(r=>r.effective)]);
    for(const period of periods){
     if(expenseItemsAt(c,period).some(r=>r.key!==row.key&&sameName(r.name,row.name)))throw Error('Tên chi phí đã được sử dụng.');
    }
