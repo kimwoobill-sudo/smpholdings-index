@@ -1630,10 +1630,10 @@ function expenseImportComparison(existing,incoming,company,replaced){
   return '\n'+year+' · Excel: '+money(fileTotal)+' · Giữ lại: '+money(retainedTotal)+(periods.length?' ('+periods.join(', ')+')':'')+' · Tổng sau lưu: '+money(fileTotal+retainedTotal);
  }).join('');
 }
-function expenseReplacement(existing,incoming,company,fullYear=false){
+function replaceableMonthlyRows(existing,incoming,company,kind,fullYear=false){
  const years=new Set(incoming.map(r=>r.year));
  const periods=new Set(incoming.map(r=>expensePeriod(r.year,r.month)));
- return existing.filter(r=>r.type==='expense'&&r.company===company&&(fullYear?years.has(r.year):periods.has(expensePeriod(r.year,r.month))));
+ return existing.filter(r=>r.type===kind&&r.company===company&&(fullYear?years.has(r.year):periods.has(expensePeriod(r.year,r.month))));
 }
 monthUpload.addEventListener('change',async e=>{
  const file=e.target.files[0];e.target.value='';
@@ -1651,9 +1651,9 @@ monthUpload.addEventListener('change',async e=>{
    (warnings.blankExpense?' Lưu ý: Bỏ qua '+num(warnings.blankExpense)+' dòng chi phí có ô Giá trị trống.':'');
   if(!records.length){say(skipped.trim()||'Tệp không có dòng phát sinh cần nhập.');return}
   const existing=monthly().rows;
-  const replaced=kind==='expense'?expenseReplacement(existing,records,c,fullExpenseYear):[];
+  const replaced=['expense','unplan'].includes(kind)?replaceableMonthlyRows(existing,records,c,kind,fullExpenseYear):[];
   const action=replaced.length
-   ?'Thay '+num(replaced.length)+' dòng chi phí đang lưu bằng '+num(records.length)+' dòng từ Excel cho '+companyName(c)+'? '+(fullExpenseYear?'Thay toàn bộ chi phí của các năm có dữ liệu hợp lệ trong Excel, kể cả tháng ngoài file.':'Chỉ thay các tháng có dòng hợp lệ trong tệp.')
+   ?'Thay '+num(replaced.length)+' dòng '+monthlyKinds[kind]+' đang lưu bằng '+num(records.length)+' dòng từ Excel cho '+companyName(c)+'? '+(fullExpenseYear?'Thay toàn bộ chi phí của các năm có dữ liệu hợp lệ trong Excel, kể cả tháng ngoài file.':'Chỉ thay các tháng có dòng hợp lệ trong tệp.')
    :'Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?';
   const replacedRows=new Set(replaced);
   const comparison=kind==='expense'?expenseImportComparison(existing,records,c,replacedRows):'';
