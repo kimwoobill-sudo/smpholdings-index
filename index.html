@@ -746,7 +746,7 @@ function mFields(type,c,record){
  const specs={
   settledRevenue:[S('revenueType','Loại doanh thu',fromList(mMaster('revenueTypes',c))),T('customer','Khách hàng / Đối tượng',false),N('amount','Doanh thu kế toán (VND)',0),{...integer('settledQty','Số lượng chốt'),required:false},{...integer('carryQty','Số lượng chuyển kỳ sau'),required:false},{...N('carryAmount','Số tiền chuyển kỳ sau (VND)',0),required:false},T('note','Ghi chú đối soát',false)],
   revenue:[model,integer('qty','Số lượng')],
-  expense:[T('costType','Loại chi phí'),T('costGroup','Nhóm chi phí'),T('name','Tên chi phí cụ thể'),N('value','Giá trị (VND)',null,1)],
+  expense:[T('costType','Loại chi phí'),T('costGroup','Nhóm chi phí'),T('name','Tên chi phí cụ thể'),N('value','Giá trị (VND)',null)],
   unplan:[measured('input','Input value'),measured('unplan','Unplan value')],
   pending:[model,T('lossCategory','Chủng loại Pending loss',!record||Boolean(record.lossCategory)),T('material','Material code'),measured('qty','Số lượng'),measured('pending','Pending loss')],
   people:[S('labor','Loại nhân lực',labor.map(x=>opt(x))),T('department','Bộ phận'),integer('qty','Active'),{...integer('working','Working'),required:!record||record.working!=null},...(record&&record.working==null?[rate('attendance','Tỷ lệ đi làm cũ (%)')]:[])],
