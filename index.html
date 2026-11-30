@@ -1165,7 +1165,7 @@ function mInput(){
  const totalLabel=totalKey==='expense'?'Tổng chi phí':'Tổng doanh thu kế toán';
  const revenueHelp=monthlyKind==='settledRevenue'?'<p>Dòng phát sinh cần Năm, Tháng, Khách hàng, Loại doanh thu và Số tiền. Có thể bỏ dòng doanh thu phế hoặc doanh thu khác không phát sinh, hoặc để Số tiền trống. Các cột số lượng chốt và chuyển kỳ có thể để trống.</p>':monthlyKind==='expense'?'<p>Chọn tên đã thiết lập trong Danh mục. Kỳ tháng dùng cấu hình có hiệu lực đến cuối tháng.</p>':monthlyKind==='revenue'?'<p>Dữ liệu dự tính theo sản lượng × đơn giá, dùng để đối chiếu và lập dự toán.</p>':'';
  return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" value="'+reportYear+'"></label>'+selectFilter('mMonth','Tháng',String(reportMonth),[opt('0','Cả năm'),...monthLabels.map((m,i)=>opt(String(i+1),m))])+selectFilter('mDetail','Nhóm chỉ số',monthlyKind,Object.entries(monthlyKinds))+'</div>'+
- '<div class="actions">'+mButton('add','+ Nhập tay','primary','data-list="rows"')+mButton('template','Tải mẫu Excel')+mButton('upload','Nhập Excel')+'</div><p>Tệp Excel sẽ được nhập vào <strong>'+esc(companyName(mPlant()))+'</strong>.</p>'+revenueHelp+'</section>'+
+ '<div class="actions">'+mButton('add','+ Nhập tay','primary','data-list="rows"')+mButton('template','Tải mẫu Excel')+mButton('upload','Nhập Excel')+'</div><p>Tệp Excel sẽ được nhập vào <strong>'+esc(companyName(mPlant()))+'</strong>.</p>'+revenueHelp+(monthlyKind==='expense'?'<label><input type="checkbox" id="expenseFullYear"> Đồng bộ cả năm theo Excel</label><p>Khi chọn, Excel sẽ thay toàn bộ chi phí của các năm có dòng hợp lệ trong file, kể cả các tháng không có trong file.</p>':'')+'</section>'+
  '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(total===null?'':'<p><strong>'+totalLabel+': '+esc(mFormat(totalKey,total))+'</strong></p>')+(monthlyKind==='settledRevenue'?accountingDuplicateNotice()+(reportMonth?carrySummary(rows):''):'')+ (monthlyKind==='expense'&&!reportMonth?expenseInputSummary(rows):'')+outside+mTable(rows,monthlyKind,true)+'</section>';
 }
 let modelQuery='';
@@ -1630,14 +1630,16 @@ function expenseImportComparison(existing,incoming,company,replaced){
   return '\n'+year+' · Excel: '+money(fileTotal)+' · Giữ lại: '+money(retainedTotal)+(periods.length?' ('+periods.join(', ')+')':'')+' · Tổng sau lưu: '+money(fileTotal+retainedTotal);
  }).join('');
 }
-function expenseReplacement(existing,incoming,company){
+function expenseReplacement(existing,incoming,company,fullYear=false){
+ const years=new Set(incoming.map(r=>r.year));
  const periods=new Set(incoming.map(r=>expensePeriod(r.year,r.month)));
- return existing.filter(r=>r.type==='expense'&&r.company===company&&periods.has(expensePeriod(r.year,r.month)));
+ return existing.filter(r=>r.type==='expense'&&r.company===company&&(fullYear?years.has(r.year):periods.has(expensePeriod(r.year,r.month))));
 }
 monthUpload.addEventListener('change',async e=>{
  const file=e.target.files[0];e.target.value='';
  if(!file)return;
  const kind=monthlyKind,c=mPlant(),sourceData=data;
+ const fullExpenseYear=kind==='expense'&&$('expenseFullYear')?.checked;
  try{
   if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
   const rows=await xlsxRows(file);
@@ -1649,9 +1651,9 @@ monthUpload.addEventListener('change',async e=>{
    (warnings.blankExpense?' Lưu ý: Bỏ qua '+num(warnings.blankExpense)+' dòng chi phí có ô Giá trị trống.':'');
   if(!records.length){say(skipped.trim()||'Tệp không có dòng phát sinh cần nhập.');return}
   const existing=monthly().rows;
-  const replaced=kind==='expense'?expenseReplacement(existing,records,c):[];
+  const replaced=kind==='expense'?expenseReplacement(existing,records,c,fullExpenseYear):[];
   const action=replaced.length
-   ?'Thay '+num(replaced.length)+' dòng chi phí đang lưu bằng '+num(records.length)+' dòng từ Excel cho '+companyName(c)+'? Chỉ thay các tháng có dòng hợp lệ trong tệp. Chỉ xác nhận nếu Excel chứa đủ chi phí của các tháng đó.'
+   ?'Thay '+num(replaced.length)+' dòng chi phí đang lưu bằng '+num(records.length)+' dòng từ Excel cho '+companyName(c)+'? '+(fullExpenseYear?'Thay toàn bộ chi phí của các năm có dữ liệu hợp lệ trong Excel, kể cả tháng ngoài file.':'Chỉ thay các tháng có dòng hợp lệ trong tệp.')
    :'Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?';
   const replacedRows=new Set(replaced);
   const comparison=kind==='expense'?expenseImportComparison(existing,records,c,replacedRows):'';
