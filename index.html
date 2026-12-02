@@ -131,6 +131,15 @@
  .scroll.keep-columns td .mobile-cell-label{display:none}
  .scroll.keep-columns th,.scroll.keep-columns td:nth-child(4){white-space:nowrap}
 }
+ .overview-group{margin:18px 0}.overview-group h2{margin-bottom:6px}.overview-group .tiles{margin-top:0}
+ .finance-mix,.finance-mix>span{display:grid;gap:4px}.finance-mix>span{border-top:1px solid var(--line);padding-top:5px;font-size:.82rem}.finance-mix small{font-size:.75rem}
+ .overview-deltas,.overview-deltas>span{display:grid;gap:3px}.overview-deltas>span{padding-top:5px;border-top:1px solid var(--line)}.overview-deltas b{font-size:.8rem}
+ .year-comparison{display:grid;grid-template-columns:repeat(12,minmax(120px,1fr));overflow:auto;gap:8px;padding-bottom:8px}
+ .year-comparison article{border:1px solid var(--line);border-radius:8px;padding:8px}.year-comparison h3{font-size:.9rem;margin:0}
+ .year-bar{margin-top:8px;font-size:.78rem;overflow-wrap:anywhere}.year-legend{margin:8px 0}
+ .year-bar-track{position:relative;height:6px;background:#eef0f9;border-radius:4px}.year-bar-track.signed:before{position:absolute;content:'';left:50%;height:100%;border-left:1px solid #8b96b5}
+ .year-bar-track i{position:absolute;height:100%;background:#2e4284;border-radius:4px}.year-bar.prior i{background:#f1921f}
+ .kpi-report-view #content>section.panel{margin-bottom:14px}
 </style></head><body>
 <section id="cloudLoading" class="panel" role="status" style="max-width:440px;margin:7vh auto">Đang tải…</section><section id="cloudLogin" hidden class="panel" style="max-width:440px;margin:7vh auto"><div class="eyebrow">SMP Holdings</div><h1>Đăng nhập KPI</h1><form id="cloudLoginForm"><div class="fields" style="grid-template-columns:1fr"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label></div><button class="primary" type="submit">Đăng nhập</button></form><p id="cloudMessage" role="status">Đang kiểm tra phiên đăng nhập…</p></section><div class="shell" hidden><aside><div class="brand"><div class="brand-logo"><img src="data:image/png;base64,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" alt="SMP Holdings" width="397" height="129"></div><small>QUẢN LÝ KPI</small></div><nav aria-label="Điều hướng">
 <button data-view="day" class="active">◫ &nbsp; Xem nhanh</button><button data-view="overview">▥ &nbsp; Tổng quan</button><button data-view="entries">≡ &nbsp; Nhật ký dữ liệu</button><button data-view="settings">⚙ &nbsp; Danh mục</button></nav><footer>Lưu trên trình duyệt này</footer></aside>
@@ -138,6 +147,9 @@
 <dialog id="kpiComparisonDialog" class="kpi-comparison-dialog" aria-labelledby="kpiDialogTitle"><div class="kpi-dialog-head"><h2 id="kpiDialogTitle"></h2><button id="kpiComparisonClose" type="button" aria-label="Đóng">×</button></div><div id="kpiDialogBody"></div></dialog><dialog id="editor"><form id="form"><h2 id="formTitle"></h2><div id="formBody"></div><p id="formError" class="negative" role="alert"></p><div class="actions"><button type="submit" class="primary">Lưu</button><button type="button" id="cancel">Hủy</button></div></form></dialog>
 <dialog id="cloudRestore" aria-labelledby="cloudRestoreTitle"><h2 id="cloudRestoreTitle">Khôi phục dữ liệu KPI</h2><p id="cloudRestoreText"></p><div class="actions"><button id="cloudRestoreConfirm" class="primary">Xác nhận khôi phục</button><button id="cloudRestoreCancel">Hủy</button></div></dialog><input type="file" id="backup" accept=".json,application/json" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+if(location.protocol==='file:')document.write('<script src="production-local.js"><\/script>');
+</script>
 <script>
 /*!
 
@@ -491,6 +503,7 @@ $('form').addEventListener('submit',async e=>{
    }
   }
   checkRow(kind,next);
+  if(kind==='companies'&&!existing)monthly().pendingCategories.push(...defaultPendingCategories(next.id));
   if(existing)data[kind][data[kind].findIndex(x=>x.id===existing.id)]=next;
   else data[kind].push(next);
   if(kind==='companies'&&!existing)company=next.id;
@@ -584,10 +597,16 @@ $('backup').addEventListener('change',async e=>{
 });
 const monthLabels=Array.from({length:12},(_,i)=>'Tháng '+(i+1));
 const monthlyKinds={settledRevenue:'Doanh thu kế toán',revenue:'Doanh thu theo sản lượng (dự tính)',expense:'Chi phí',unplan:'Unplan Samsung',pending:'Pending loss',people:'Nhân lực',iqc:'Lỗi IQC',oqc:'Lỗi OQC',output:'Sản lượng',st:'Hiệu suất ST'};
-const monthlyMeasures={revenue:'Doanh thu kế toán',expense:'Chi phí',profit:'Lợi nhuận',unplan:'Tỷ lệ Unplan Samsung',pending:'Pending loss',people:'Nhân lực',attendance:'Tỷ lệ đi làm',iqc:'Tỷ lệ NG IQC',oqc:'Tỷ lệ NG OQC',output:'Sản lượng thực tế',settledOutput:'Sản lượng khách hàng chốt',st:'Hiệu suất ST'};
+const workbookMeasures={
+ salesRevenue:'Doanh thu bán hàng',scrapRevenue:'Doanh thu phế',otherRevenue:'Doanh thu khác',
+ wageExpense:'Chi phí lương',otherExpense:'Chi phí khác',profitMargin:'Biên lợi nhuận',
+ wageShare:'Chi phí lương / Doanh thu',otherExpenseShare:'Chi phí khác / Doanh thu',
+ stA:'Hiệu suất ST · Ca A',stC:'Hiệu suất ST · Ca C'
+};
+const monthlyMeasures={...workbookMeasures,revenue:'Doanh thu kế toán',expense:'Chi phí',profit:'Lợi nhuận',unplan:'Tỷ lệ Unplan Samsung',pending:'Pending loss',people:'Nhân lực',attendance:'Tỷ lệ đi làm',iqc:'Tỷ lệ NG IQC',oqc:'Tỷ lệ NG OQC',output:'Sản lượng thực tế',settledOutput:'Sản lượng khách hàng chốt',st:'Hiệu suất ST'};
 const monthStyles='<style>.monthstrip{display:grid;grid-template-columns:repeat(12,minmax(75px,1fr));gap:5px;overflow:auto;padding:3px 3px 9px}.monthstrip button{white-space:nowrap;padding:8px 5px;font-size:.88rem}.monthstrip .active{background:#2e4284;color:white;border-color:#2e4284;border-bottom:3px solid #f1921f}.monthly-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.monthly-controls label{display:grid;gap:4px;font-weight:650;font-size:.9rem}.monthly-controls input{width:114px}.mchart{display:grid;grid-template-columns:repeat(var(--count),minmax(66px,1fr));gap:5px;overflow:auto;margin-top:14px}.mbucket{display:grid;grid-template-rows:76px 76px auto;text-align:center;font-size:.78rem}.mbucket .upper,.mbucket .lower{display:flex;justify-content:center;position:relative}.mbucket .upper{align-items:end;border-bottom:1px solid #a6afd0}.mbucket .lower{align-items:start}.mbucket b{display:block;width:55%;background:#2e4284;border-radius:4px 4px 0 0}.mbucket .lower b{background:#f1921f;border-radius:0 0 4px 4px}.mbucket .mvalue{display:block;color:#4c587c;font-size:.73rem;overflow-wrap:anywhere}.details{margin-top:12px}.details summary{font-weight:700;cursor:pointer;margin-bottom:10px}#monthlyImport[hidden]{display:none}</style>';
 document.head.insertAdjacentHTML('beforeend',monthStyles);
-let reportYear=Number(date.slice(0,4)),reportMonth=Number(date.slice(5,7)),monthlyKind='settledRevenue',monthlyMeasure='revenue',compareMode='months',monthlyTab='report';
+let reportYear=Number(date.slice(0,4)),reportMonth=Number(date.slice(5,7)),monthlyKind='settledRevenue',monthlyMeasure='revenue',compareMode='yoy',monthlyTab='report';
 let modelImport=null;
 const monthUpload=document.createElement('input');
 monthUpload.type='file';monthUpload.id='monthlyImport';monthUpload.accept='.xlsx';monthUpload.hidden=true;
@@ -598,7 +617,8 @@ const defaultRevenueTypes=c=>[
  {id:'revenue-scrap:'+c,company:c,name:'Doanh thu phế',quantity:'no'},
  {id:'revenue-other:'+c,company:c,name:'Doanh thu khác',quantity:'no'}
 ];
-const monthlyBlank=()=>({expenseOptions:[],expenseItems:[],rows:[],categories:[],shifts:[],models:[],targets:[],definitions:[],revenueTypes:data.companies.flatMap(c=>defaultRevenueTypes(c.id))});
+const defaultPendingCategories=c=>['Rear','Vật liệu'].map((name,i)=>({id:'pending-category-'+i+':'+c,company:c,name}));
+const monthlyBlank=()=>({productionTotals:[],pendingCategories:data.companies.flatMap(c=>defaultPendingCategories(c.id)),expenseOptions:[],expenseItems:[],rows:[],categories:[],shifts:[],models:[],targets:[],definitions:[],revenueTypes:data.companies.flatMap(c=>defaultRevenueTypes(c.id))});
 const revenueTypeOf=r=>r.revenueType??salesTypeId(r.company);
 const tracksSettlementQty=r=>r.countQty??(byM('revenueTypes',revenueTypeOf(r))?.quantity==='yes');
 function monthly(){
@@ -738,6 +758,11 @@ function expenseCatalog(c){
  ]);
  return panel('Danh mục chi phí','<div class="actions">'+mButton('expense-version','+ Thiết lập chi phí','primary')+'</div><p>Đổi cấu hình bằng cách tạo phiên bản mới. Các dòng đã lưu giữ nguyên loại, nhóm và tên.</p>'+table(['Loại chi phí','Nhóm chi phí','Tên chi phí','Ngày hiệu lực','Thao tác'],rows,{keepColumns:true}),true);
 }
+function pendingCategoryOptions(c,previous){
+ const names=mMaster('pendingCategories',c).map(r=>r.name);
+ if(previous&&!names.includes(previous))names.push(previous);
+ return names.map(name=>opt(name));
+}
 function mFields(type,c,record){
  const model={...monthlyModel,options:mModels(c,record?.model)};
  const integer=(key,label)=>N(key,label,0,1);
@@ -748,7 +773,7 @@ function mFields(type,c,record){
   revenue:[model,integer('qty','Số lượng')],
   expense:[T('costType','Loại chi phí'),T('costGroup','Nhóm chi phí'),T('name','Tên chi phí cụ thể'),N('value','Giá trị (VND)',null)],
   unplan:[measured('input','Input value'),measured('unplan','Unplan value')],
-  pending:[model,T('lossCategory','Chủng loại Pending loss',!record||Boolean(record.lossCategory)),T('material','Material code'),measured('qty','Số lượng'),measured('pending','Pending loss')],
+  pending:[model,S('lossCategory','Chủng loại Pending loss',pendingCategoryOptions(c,record?.lossCategory)),T('material','Material code'),N('qty','Số lượng',null),N('pending','Pending loss',null)],
   people:[S('labor','Loại nhân lực',labor.map(x=>opt(x))),T('department','Bộ phận'),integer('qty','Active'),{...integer('working','Working'),required:!record||record.working!=null},...(record&&record.working==null?[rate('attendance','Tỷ lệ đi làm cũ (%)')]:[])],
   iqc:[model,T('vendor','Vendor'),integer('input','Input'),integer('ng','Số lượng NG')],
   oqc:[model,integer('input','Số lượng Output'),integer('ng','Số lượng NG')],
@@ -758,6 +783,7 @@ function mFields(type,c,record){
  return [...monthlyDateFields,...specs[type]];
 }
 function mMasterFields(kind,c){
+ if(kind==='pendingCategories')return [T('name','Tên chủng loại Pending loss')];
  if(kind==='revenueTypes')return [T('name','Tên loại doanh thu'),S('quantity','Tính sản lượng chốt',[opt('yes','Có'),opt('no','Không')])];
  if(kind==='models')return [T('customer','Khách hàng'),T('name','Tên / mã model'),S('category','Chủng loại',fromList(mMaster('categories',c))),N('price','Đơn giá (VND / SP)',0)];
  if(kind==='shifts')return [T('name','Tên ca'),S('total','Dùng làm ca tổng hợp',[opt('no','Không'),opt('yes','Có')])];
@@ -780,7 +806,16 @@ function mRecord(type,src,c,old){
  const omitted=new Set();
  if(type==='settledRevenue')for(const key of ['settledQty','carryQty','carryAmount'])if(src[key]===''||src[key]==null)omitted.add(key);
  if(type==='people'&&(src.working===''||src.working==null))omitted.add('working');
- if(type==='pending'&&!src.lossCategory)omitted.add('lossCategory');
+ if(type==='pending'){
+  if(!src.lossCategory)omitted.add('lossCategory');
+  else if(src.lossCategory!==old?.lossCategory){
+   const name=String(src.lossCategory).trim().normalize('NFC');
+   const options=mMaster('pendingCategories',c);
+   const match=options.find(r=>sameName(r.name,name))??(sameName(name,'Vật liệu nhỏ')?options.find(r=>sameName(r.name,'Vật liệu')):null);
+   if(!match)throw Error('Chưa khai báo chủng loại Pending loss “'+name+'” trong Setup master.');
+   src={...src,lossCategory:match.name};
+  }
+ }
  if(type==='output'&&(!src.shift||src.shift==='unassigned'))omitted.add('shift');
  const row={id:old?.id??uid(),type,company:c,...mNormalize(src,fields.filter(f=>!omitted.has(f.key)&&!(type==='people'&&f.key==='attendance')))};
  if(type==='expense'){
@@ -837,7 +872,7 @@ const measureLabel=key=>customMetric(key)?.name??measureSetting(key).name??'—'
 function measureSetting(key,c=company){
  const configured=data.monthly?.definitions?.find(x=>x.key===key&&x.company===c);
  if(configured)return configured;
- const unit=['revenue','expense','profit'].includes(key)?'₫':rateMeasures.has(key)?'%':key==='people'?'người':['output','settledOutput'].includes(key)?'SP':'';
+ const unit=['revenue','expense','profit','salesRevenue','scrapRevenue','otherRevenue','wageExpense','otherExpense'].includes(key)?'₫':rateMeasures.has(key)?'%':key==='people'?'người':['output','settledOutput'].includes(key)?'SP':'';
  return {key,company:c,name:monthlyMeasures[key],unit,digits:2,direction:lowMeasures.has(key)?'max':'min',description:monthSubs[key]??''};
 }
 function definitionFields(){
@@ -888,7 +923,21 @@ function customPeriodRows(c,year,fromMonth,toMonth){
  for(const [id,r] of latestBefore)if(!active.has(id))result.push({...r,type:customKey(id),year,month:fromMonth});
  return result;
 }
-const mRowScope=(year,month)=>monthly().rows.filter(r=>selected(r)&&r.year===year&&(!month||r.month===month)).concat(customPeriodRows(company,year,month||1,month||12));
+const officialST={st:'stOfficial',stA:'stAOfficial',stC:'stCOfficial'};
+function productionScope(c,year,from,to){
+ const store=monthly();
+ const official=store.productionTotals.filter(r=>r.company===c&&r.year===year);
+ const local=[...(window.smpLocalProduction??[]),...(window.smpLocalST??[]),...(window.smpLocalPeople??[]),...(window.smpLocalPeopleCT??[])];
+ const savedTypes=new Set(official.map(r=>r.type));
+ official.push(...local.filter(r=>r.company===c&&r.year===year&&!savedTypes.has(r.type)));
+ const authoritative=new Set(official.map(r=>r.type));
+ return store.rows.filter(r=>r.company===c&&r.year===year&&r.month>=from&&r.month<=to&&
+ !(r.type==='output'&&authoritative.has('output'))&&
+ !(r.type==='st'&&authoritative.has(officialST.st)))
+ .map(r=>r.type==='people'&&authoritative.has('peopleOfficial')?{...r,type:'peopleAttendance'}:r)
+ .concat(official.filter(r=>r.month>=from&&r.month<=to),customPeriodRows(c,year,from,to));
+}
+const mRowScope=(year,month)=>productionScope(company,year,month||1,month||12);
 const yearlyHead=rows=>average(groupBy(rows,r=>r.month).map(([,items])=>sum(items,r=>r.qty)));
 function stValue(rows){
  const groups=groupBy(rows,r=>JSON.stringify([r.company,r.year,r.month,r.model]));
@@ -897,14 +946,56 @@ function stValue(rows){
   return average((total.length?total:items).map(r=>r.efficiency));
  }));
 }
+function workbookMeasure(rows,key){
+ const revenueKinds={salesRevenue:salesTypeId,scrapRevenue:c=>'revenue-scrap:'+c,otherRevenue:c=>'revenue-other:'+c};
+ if(Object.hasOwn(revenueKinds,key)){
+  const items=rows.filter(r=>r.type==='settledRevenue'&&revenueTypeOf(r)===revenueKinds[key](r.company));
+  return items.length?sum(items,r=>priceCents(r.amount))/100:null;
+ }
+ if(key==='wageExpense'||key==='otherExpense'){
+  const expenses=rows.filter(r=>r.type==='expense');
+  if(!expenses.length)return null;
+  const wages=['chi phí lương','lương','nhân công'];
+  return sum(expenses.filter(r=>wages.includes(String(r.costGroup??'').trim().toLocaleLowerCase('vi'))===(key==='wageExpense')),r=>r.value);
+ }
+ const ratios={profitMargin:'profit',wageShare:'wageExpense',otherExpenseShare:'otherExpense'};
+ if(Object.hasOwn(ratios,key)){
+  const value=mMeasure(rows,ratios[key]),revenue=mMeasure(rows,'revenue');
+  return value==null||!revenue?null:value/revenue*100;
+ }
+ const shiftName=key==='stA'?'ca a':'ca c';
+ const shifts=rows.filter(r=>r.type==='st'&&byM('shifts',r.shift)?.name.trim().toLocaleLowerCase('vi')===shiftName);
+ return shifts.length?average(groupBy(shifts,r=>expensePeriod(r.year,r.month)).map(([,items])=>average(items.map(r=>r.efficiency)))):null;
+}
+function isOfficialHeadcountKpi(key){
+ return String(customMetric(key)?.name??'').trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('vi')==='nhân lực chính thức';
+}
 function mMeasure(rows,key){
+ if(isOfficialHeadcountKpi(key)){
+  const official=rows.filter(r=>r.type==='peopleCTOfficial');
+  if(official.length)return Math.round(average(official.map(r=>r.qty)));
+ }
+ if(key==='people'){
+  const values=rows.filter(r=>r.type==='peopleOfficial');
+  if(values.length)return Math.round(average(values.map(r=>r.qty)));
+ }
+ if(Object.hasOwn(officialST,key)){
+  const values=rows.filter(r=>r.type===officialST[key]);
+  if(values.length)return average(values.map(r=>r.qty));
+ }
+ if(key==='settledOutput'){
+  const totals=rows.filter(r=>r.type==='settledOutput');
+  if(totals.length)return sum(totals,r=>r.qty);
+  if(monthly().productionTotals.some(r=>r.type==='settledOutput'&&rows.some(x=>x.year===r.year&&x.company===r.company)))return null;
+ }
+ if(Object.hasOwn(workbookMeasures,key))return workbookMeasure(rows,key);
  const r=rows.filter(x=>x.type===(['revenue','settledOutput'].includes(key)?'settledRevenue':key));
  if(key==='profit'){
   const settled=mMeasure(rows,'revenue');
   return settled===null?null:settled-(mMeasure(rows,'expense')??0);
  }
  if(key==='attendance'){
-  const people=rows.filter(x=>x.type==='people');
+  const people=rows.filter(x=>x.type==='people'||x.type==='peopleAttendance');
   return multiplicative(sum(people,x=>x.attendance*x.qty),sum(people,x=>x.qty));
  }
  if(!r.length)return null;
@@ -990,7 +1081,7 @@ function outputRows(rows){
  });
 }
 function workforceValues(rows){
- const people=rows.filter(r=>r.type==='people');
+ const people=rows.filter(r=>r.type==='people'||r.type==='peopleAttendance');
  if(!people.length)return null;
  const working=people.every(r=>r.working!=null)?average(groupBy(people,r=>r.month).map(([,group])=>sum(group,r=>r.working))):null;
  return {active:yearlyHead(people),working,rate:mMeasure(people,'attendance')};
@@ -1002,7 +1093,7 @@ function qualityValues(rows,key){
  return {input,ng,rate:key==='iqc'?ratio(ng,input):ratio(input,ng)};
 }
 const opsTrendKeys={
- pending:[['rear','Rear'],['small','Vật liệu nhỏ'],['pending','Tổng']],
+ pending:[['rear','Rear'],['small','Vật liệu'],['pending','Tổng']],
  people:[['active','Active'],['working','Working'],['rate','Tỷ lệ đi làm']],
  attendance:[['active','Active'],['working','Working'],['rate','Tỷ lệ đi làm']],
  iqc:[['input','Input'],['ng','Số lượng NG'],['rate','Tỷ lệ NG / Input']],
@@ -1014,11 +1105,11 @@ function opsTrend(buckets,key){
   if(key==='iqc'||key==='oqc')return [label,qualityValues(rows,key)];
   const pending=rows.filter(r=>r.type==='pending');
   if(!pending.length)return [label,null];
-  const category=name=>{
-   const group=pending.filter(r=>String(r.lossCategory??'').trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('vi')===name);
+  const category=(...names)=>{
+   const group=pending.filter(r=>names.includes(String(r.lossCategory??'').trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('vi')));
    return group.length?sum(group,r=>r.pending):null;
   };
-  return [label,{rear:category('rear'),small:category('vật liệu nhỏ'),pending:sum(pending,r=>r.pending)}];
+  return [label,{rear:category('rear'),small:category('vật liệu','vật liệu nhỏ'),pending:sum(pending,r=>r.pending)}];
  });
  const note=key==='people'||key==='attendance'?'Active và Working theo năm là bình quân các tháng có dữ liệu. Working hiện khi kỳ có đủ số Working.':key==='pending'?'Tổng bao gồm mọi chủng loại Pending loss. Xem phân nhóm ở phần Chi tiết theo nhà máy.':'Mỗi chỉ số có thang riêng để so sánh giữa các kỳ.';
  return multiValueChart(values,opsTrendKeys[key],note);
@@ -1033,9 +1124,13 @@ function qualityBreakdown(rows,dimension,key){
  ]));
 }
 function workforceBreakdown(rows,dimension){
+ const official=rows.filter(r=>r.type==='peopleOfficial');
+ if(detailMetric==='people'&&official.length){
+  return table(['Kỳ','Nhân lực'],official.slice().sort((a,b)=>a.year-b.year||a.month-b.month).map(r=>[r.month+'/'+r.year,num(r.qty)]));
+ }
  const total=workforceValues(rows);
  const cells=(label,v)=>[esc(label),num(v.active),v.working==null?'—':num(v.working),rateText(v.rate)];
- const results=groupBy(rows,r=>dimensionValue(r,dimension)).map(([label,items])=>[label,workforceValues(items)]);
+ const results=groupBy(rows,r=>dimensionValue(r,dimension)).map(([label,items])=>[label,workforceValues(items)]).filter(([,value])=>value!==null);
  results.sort((a,b)=>b[1].active-a[1].active);
  return table([dimensionLabels[dimension]??'Nhóm','Active','Working','Tỷ lệ đi làm'],total?[
   cells('Tổng nhà máy',total).map(s=>'<strong>'+s+'</strong>'),...results.map(([label,value])=>cells(label,value))
@@ -1049,13 +1144,28 @@ function outputComparison(buckets){
  });
  return multiValueChart(values,[['output',measureLabel('output')],['settledOutput',measureLabel('settledOutput')]],'Sản lượng thực tế và sản lượng chốt dùng cùng thang đo. Dấu — ở sản lượng chốt nghĩa là kỳ chưa có số chốt hoặc có dòng thiếu số lượng chốt.',true);
 }
+function monthlyYearChart(key){
+ const pairs=monthLabels.map((label,i)=>[
+  label,mMeasure(mRowScope(reportYear,i+1),key),mMeasure(mRowScope(reportYear-1,i+1),key)
+ ]);
+ if(!pairs.some(([,current,prior])=>current!=null||prior!=null))return '<p class="empty">Chưa có dữ liệu cho chỉ số đã chọn.</p>';
+ const max=Math.max(Number.EPSILON,...pairs.flatMap(([,a,b])=>[Math.abs(a??0),Math.abs(b??0)]));
+ const signed=pairs.some(([,a,b])=>a<0||b<0);
+ const bars=(value,prior)=>{
+  const width=Math.abs(value??0)/max*(signed?50:100);
+  const left=signed?(value<0?50-width:50):0;
+  return '<div class="year-bar '+(prior?'prior':'')+'"><strong>'+esc(mFormat(key,value))+'</strong><div class="year-bar-track '+(signed?'signed':'')+'" aria-hidden="true"><i style="left:'+left+'%;width:'+width+'%"></i></div></div>';
+ };
+ return '<div class="legend year-legend"><span><i></i>'+reportYear+'</span><span><i></i>'+(reportYear-1)+'</span></div><div class="year-comparison">'+pairs.map(([label,a,b])=>
+  '<article><h3>'+esc(label)+'</h3>'+bars(a,false)+bars(b,true)+'</article>').join('')+'</div>';
+}
 function mChart(){
- const yearSet=new Set([reportYear,...monthly().rows.filter(r=>selected(r)).map(r=>r.year),...data.entries.filter(r=>r.type==='custom'&&selected(r)).map(r=>Number(r.date.slice(0,4)))]);
+ const yearSet=new Set([reportYear,...monthly().productionTotals.filter(r=>selected(r)).map(r=>r.year),...monthly().rows.filter(r=>selected(r)).map(r=>r.year),...data.entries.filter(r=>r.type==='custom'&&selected(r)).map(r=>Number(r.date.slice(0,4)))]);
  const buckets=compareMode==='months'?monthLabels.map((label,i)=>[label,mRowScope(reportYear,i+1)]):[...yearSet].sort((a,b)=>a-b).map(y=>[String(y),mRowScope(y,0)]);
  const values=buckets.map(([label,rows])=>[label,mMeasure(rows,monthlyMeasure)]);
  const max=Math.max(Number.EPSILON,...values.map(([,v])=>Math.abs(v??0)));
- return '<div class="monthly-controls">'+selectFilter('mCompare','So sánh',compareMode,[opt('months','12 tháng của năm '+reportYear),opt('years','Theo năm')])+'</div>'+metricStrip()+
- (monthlyMeasure==='unplan'?samsungComparison(buckets):['output','settledOutput'].includes(monthlyMeasure)?outputComparison(buckets):opsTrendKeys[monthlyMeasure]?opsTrend(buckets,monthlyMeasure):!values.some(([,v])=>v!==null)?'<p class="empty">Chưa có dữ liệu cho chỉ số đã chọn.</p>':'<div class="mchart '+(values.some(([,v])=>v<0)?'':'positive-chart')+'" style="--count:'+values.length+'">'+values.map(([label,v])=>{
+ return '<div class="monthly-controls">'+selectFilter('mCompare','So sánh',compareMode,[opt('months','12 tháng của năm '+reportYear),opt('yoy','Từng tháng và cùng kỳ năm trước'),opt('years','Theo năm')])+'</div>'+metricStrip()+
+ (compareMode==='yoy'?monthlyYearChart(monthlyMeasure):monthlyMeasure==='unplan'?samsungComparison(buckets):['output','settledOutput'].includes(monthlyMeasure)&&!monthly().productionTotals.some(r=>r.company===company&&r.type===monthlyMeasure)?outputComparison(buckets):opsTrendKeys[monthlyMeasure]&&!buckets.some(([,rows])=>rows.some(r=>(monthlyMeasure==='st'&&r.type===officialST.st)||(monthlyMeasure==='people'&&r.type==='peopleOfficial')))?opsTrend(buckets,monthlyMeasure):!values.some(([,v])=>v!==null)?'<p class="empty">Chưa có dữ liệu cho chỉ số đã chọn.</p>':'<div class="mchart '+(values.some(([,v])=>v<0)?'':'positive-chart')+'" style="--count:'+values.length+'">'+values.map(([label,v])=>{
   const f=mFormat(monthlyMeasure,v),bar='<b style="height:'+Math.min(100,Math.abs(v??0)/max*100)+'%" aria-hidden="true"></b>';
   return '<div class="mbucket" title="'+esc(label+' · '+f)+'"><div class="upper">'+(v>0?bar:'')+'</div><div class="lower">'+(v<0?bar:'')+'</div><span>'+esc(label)+'<span class="mvalue">'+esc(f)+'</span></span></div>';
  }).join('')+'</div>');
@@ -1105,13 +1215,99 @@ function carrySummary(rows){
   return '<div><strong>'+esc(label)+'</strong> · '+esc(value+note)+'</div>';
  }).join('')+'<div>Số tiền chuyển kỳ được nhập từ đối soát và không cộng vào doanh thu kế toán kỳ này.</div></div>';
 }
+function productionTotalRow({company,type,year,month,qty}){
+ if(!data.companies.some(c=>c.id===company)||!['output','settledOutput','peopleOfficial','peopleCTOfficial',...Object.values(officialST)].includes(type)||!Number.isInteger(year)||year<1900||year>9999||!Number.isInteger(month)||month<1||month>12||!(Object.values(officialST).includes(type)?Number.isFinite(qty)&&qty>=0&&qty<=100:Number.isSafeInteger(qty)))throw Error('Kỳ hoặc giá trị không hợp lệ.');
+ return {company,type,year,month,qty};
+}
+function readProductionTotals(rows,c,type){
+ const qtyIndex=type==='output'?4:2;
+ if(!rows[0]||String(rows[0].cells[qtyIndex]).trim().toLocaleLowerCase('vi')!=='sản lượng')throw Error('Không tìm thấy cột Sản lượng.');
+ const totals=new Map();
+ for(const {cells,line,dates} of rows.slice(1)){
+  if(!String(cells[qtyIndex]??'').trim())continue;
+  try{
+   const months='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+   const namedMonth=months.indexOf(String(cells[1]??'').trim().toLowerCase())+1;
+   const year=Number(cells[0]),month=namedMonth||excelReportMonth(cells[1],String(cells[0]),dates?.[1]);
+   const key=expensePeriod(year,month),qty=Number(excelNum(cells[qtyIndex]));
+   if(!Number.isSafeInteger(qty))throw Error('Sản lượng phải là số nguyên.');
+   totals.set(key,productionTotalRow({company:c,type,year,month,qty:qty+(totals.get(key)?.qty??0)}));
+  }catch(err){throw Error('Dòng '+line+' · '+err.message)}
+ }
+ if(!totals.size)throw Error('Sheet không có dòng sản lượng.');
+ return [...totals.values()];
+}
+function readOfficialPeople(rows,c){
+ const months='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+ const totals=new Map();
+ for(const {cells,line,dates} of rows.slice(1)){
+  if(!String(cells[4]??'').trim())continue;
+  try{
+   const year=Number(cells[0]);
+   const month=months.indexOf(String(cells[1]).trim().toLowerCase())+1||excelReportMonth(cells[1],String(cells[0]),dates?.[1]);
+   const qty=Number(excelNum(cells[4]));
+   if(!Number.isSafeInteger(qty)||qty<0)throw Error('Số lượng nhân lực không hợp lệ.');
+   const group=String(cells[3]??'').trim().toLocaleLowerCase('vi');
+   const types=['peopleOfficial'];
+   if(group==='ct'||group==='chính thức')types.push('peopleCTOfficial');
+   for(const type of types){
+    const key=type+':'+expensePeriod(year,month);
+    totals.set(key,productionTotalRow({company:c,type,year,month,qty:qty+(totals.get(key)?.qty??0)}));
+   }
+  }catch(err){throw Error('Nhân lực · Dòng '+line+' · '+err.message)}
+ }
+ if(!totals.size)throw Error('Sheet Nhân lực không có số liệu.');
+ return [...totals.values()];
+}
+function readOfficialST(rows,c){
+ const months='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+ const shifts={'2 shift':officialST.st,'ca a':officialST.stA,'ca c':officialST.stC};
+ const keys=new Set(),result=[];
+ for(const {cells,rawValues,line,dates} of rows.slice(1)){
+  const type=shifts[String(cells[2]??'').trim().toLowerCase()];
+  if(!type||!String(cells[3]??'').trim())continue;
+  try{
+   const year=Number(cells[0]);
+   const month=months.indexOf(String(cells[1]).trim().toLowerCase())+1||excelReportMonth(cells[1],String(cells[0]),dates?.[1]);
+   const qty=rawValues?.[3]!=null?Number(rawValues[3])*100:Number(excelNum(cells[3]));
+   const key=type+':'+year+':'+month;
+   if(keys.has(key))throw Error('Trùng ca và tháng.');
+   keys.add(key);result.push(productionTotalRow({company:c,type,year,month,qty}));
+  }catch(err){throw Error('Hiệu suất_năm · Dòng '+line+' · '+err.message)}
+ }
+ if(!result.length)throw Error('Sheet Hiệu suất_năm không có số liệu.');
+ return result;
+}
+$('content').addEventListener('change',async e=>{
+ if(e.target.id!=='productionWorkbook')return;
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ const c=company,source=data;
+ try{
+  const actualRows=await xlsxRows(file,'Sảng lượng Ilsung');
+  const settledRows=await xlsxRows(file,'Sản lượng kế toán chốt');
+  const stRows=await xlsxRows(file,'Hiệu suất_năm');
+  const peopleRows=await xlsxRows(file,'Nhân lực');
+  if(cloudBusy||source!==data||company!==c)throw Error('Nhà máy hoặc dữ liệu đã thay đổi. Hãy chọn lại tệp.');
+  const incoming=[...readProductionTotals(actualRows,c,'output'),...readProductionTotals(settledRows,c,'settledOutput'),...readOfficialST(stRows,c),...readOfficialPeople(peopleRows,c)];
+  const scopes=new Set(incoming.map(r=>r.type+':'+r.year));
+  const years=[...new Set(incoming.map(r=>r.year))].sort();
+  const preview=years.map(y=>y+': thực tế '+num(sum(incoming.filter(r=>r.year===y&&r.type==='output'),r=>r.qty))+' SP · kế toán chốt '+num(sum(incoming.filter(r=>r.year===y&&r.type==='settledOutput'),r=>r.qty))+' SP').join('\n');
+  if(!confirm('Dùng tổng sản lượng, hiệu suất ST và nhân lực theo tháng từ Excel cho các năm có trong tệp của '+companyName(c)+'?\n'+preview))return;
+  const store=monthly();
+  store.productionTotals=store.productionTotals.filter(r=>r.company!==c||!scopes.has(r.type+':'+r.year)).concat(incoming);
+  const saved=await save();render();say(saved?'Đã cập nhật sản lượng, hiệu suất ST và nhân lực từ Excel.':'');
+ }catch(err){say('Không thể nhập sản lượng. '+err.message)}
+});
 function mReport(){
  const rows=mRowScope(reportYear,reportMonth);
  return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" step="1" value="'+reportYear+'"></label>'+
  mButton('month','Cả năm',reportMonth===0?'primary':'','data-value="0" aria-pressed="'+(reportMonth===0)+'"')+'</div><div class="monthstrip" aria-label="Tháng trong năm">'+monthLabels.map((m,i)=>mButton('month',m,reportMonth===i+1?'active':'','data-value="'+(i+1)+'" aria-pressed="'+(reportMonth===i+1)+'"')).join('')+'</div></section>'+
- '<div class="tiles kpi-overview">'+kpiReportCards(rows)+'</div>'+
- '<details id="kpiExplore" class="panel kpi-explore"'+(analysisOpen?' open':'')+'><summary>Biểu đồ và chi tiết</summary>'+
- (reportMonth?carrySummary(rows):'')+panel('So sánh KPI',mChart(),true)+detailPanel(rows)+rankingPanel()+'</details>';
+ '<details class="panel"><summary>Nguồn sản lượng, hiệu suất ST và nhân lực</summary><p>Nhập hai sheet sản lượng, Hiệu suất_năm và Nhân lực từ Phân tích tổng hợp. Báo cáo dùng tổng tháng trong file cho các năm đã nhập.</p><label>File Excel <input id="productionWorkbook" type="file" accept=".xlsx,.xlsm"></label></details>'+
+ overviewSections(rows)+
+ panel('Biểu đồ so sánh',mChart(),true)+
+ '<details id="kpiExplore" class="panel kpi-explore"'+(analysisOpen?' open':'')+'><summary>Chi tiết theo nhà máy và mục tiêu</summary>'+
+ (reportMonth?carrySummary(rows):'')+detailPanel(rows)+rankingPanel()+'</details>';
 }
 function accountingKey(r){
  return JSON.stringify([r.company,r.year,r.month,String(r.customer??'').trim().normalize('NFC').toLocaleLowerCase('vi'),revenueTypeOf(r),priceCents(r.amount),r.settledQty??null,r.carryQty??null,r.carryAmount==null?null:priceCents(r.carryAmount),String(r.note??'').trim().normalize('NFC')]);
@@ -1194,12 +1390,13 @@ function mMasterView(){
  const items=[
   ['revenueTypes','Loại doanh thu',['Loại doanh thu','Tính sản lượng chốt'],mMaster('revenueTypes',c).map(r=>[r,[r.name,r.quantity==='yes'?'Có':'Không']])],
   ['categories','Chủng loại',['Chủng loại'],mMaster('categories',c).map(r=>[r,[r.name]])],
+  ['pendingCategories','Chủng loại Pending loss',['Chủng loại'],mMaster('pendingCategories',c).map(r=>[r,[r.name]])],
   ['models','Model & đơn giá',[],[]],
   ['shifts','Ca làm việc',['Ca','Ca tổng hợp'],mMaster('shifts',c).map(r=>[r,[r.name,r.total?'Có':'—']])]
  ];
  return '<div class="notice">Model, chủng loại và ca được quản lý riêng theo nhà máy. Đơn giá được lưu trên từng bản ghi doanh thu. Cùng một model có thể có đơn giá riêng theo khách hàng.</div>'+
  '<div class="section-grid">'+items.map(([kind,title,cols,rows])=>panel(title,'<div class="actions">'+mButton('add','+ Thêm','','data-list="'+kind+'"')+(kind==='models'?mButton('template','Tải mẫu Excel','','data-list="models"')+mButton('export-models','Xuất Excel'):'')+'</div>'+(kind==='models'?modelImportPanel(c):'')+
- (kind==='models'?'<div class="monthly-controls details"><label>Tìm model, khách hàng hoặc chủng loại <input type="search" id="modelQuery" style="width:min(100%,23rem)" value="'+esc(modelQuery)+'" placeholder="VD: Samsung Block 3"></label></div><div id="modelFiltered">'+modelFilteredTable(c)+'</div>':table([...cols,'Thao tác'],rows.map(([r,cells])=>[...cells.map(esc),mActions(kind,r.id)]))),kind==='models')).join('')+panel('KPI tùy chỉnh','<p>Nhập giá trị qua Nhập dữ liệu → KPI tùy chỉnh. Có thể chọn các chỉ số này khi đặt mục tiêu năm.</p>'+table(['Chỉ số','Đơn vị','Cách tổng hợp'],available(data.metrics).map(m=>[esc(m.name),esc(m.unit),esc(m.method)])),true)+targetsMaster(c)+'</div>';
+ (kind==='models'?'<div class="monthly-controls details"><label>Tìm model, khách hàng hoặc chủng loại <input type="search" id="modelQuery" style="width:min(100%,23rem)" value="'+esc(modelQuery)+'" placeholder="VD: Samsung Block 3"></label></div><div id="modelFiltered">'+modelFilteredTable(c)+'</div>':table([...cols,'Thao tác'],rows.map(([r,cells])=>[...cells.map(esc),mActions(kind,r.id)]))),kind==='models')).join('')+panel('KPI tùy chỉnh','<p>Nhập giá trị qua Nhập dữ liệu → KPI tùy chỉnh. Có thể chọn các chỉ số này khi đặt mục tiêu năm.</p>'+table(['Chỉ số','Đơn vị','Cách tổng hợp'],available(data.metrics).map(m=>[esc(m.name),esc(m.unit),esc(m.method)])),true)+targetsMaster(c)+panel('Chỉ số bổ sung','<div class="actions"><button data-action="new" data-kind="metrics">+ Thêm chỉ số</button></div>'+table(['Chỉ số','Đơn vị','Cách tổng hợp','Thao tác'],available(data.metrics).map(r=>[esc(r.name),esc(r.unit),esc(r.method),rowActions('metrics',r.id)])),true)+'</div>';
 }
 function mPlant(){return company}
 function renderMonthly(){
@@ -1274,6 +1471,31 @@ function refreshExpenseFields(){
 $('monthFields').addEventListener('change',e=>{
  if(monthlyEdit?.list==='rows'&&monthlyEdit.type==='expense'&&['year','month','name'].includes(e.target.name))refreshExpenseFields();
 });
+function openMonthly(list,id){
+ const record=monthly()[list].find(r=>r.id===id);
+ const c=record?.company??mPlant();
+ const type=record?.type??monthlyKind;
+ const fields=list==='rows'?mFields(type,c,record):list==='targets'?targetFields(record?.key):mMasterFields(list,c);
+ if(fields.some(f=>f.options?.length===0)){
+  say('Hãy khai báo '+fields.filter(f=>f.options?.length===0).map(f=>f.label.toLowerCase()).join(', ')+' trong Setup master của '+companyName(c)+'.');
+  return;
+ }
+ monthlyEdit={list,c,type,record,fields};
+ const titles={rows:monthlyKinds[type],models:'model & đơn giá',categories:'chủng loại',pendingCategories:'chủng loại Pending loss',revenueTypes:'loại doanh thu',shifts:'ca',targets:'mục tiêu KPI năm'};
+ $('monthFormTitle').textContent=(record?'Sửa ':'Thêm ')+titles[list];
+ $('monthFormScope').textContent=companyName(c);
+ $('monthFormError').textContent='';
+ const defaults={year:reportYear,month:reportMonth||Number(today().slice(5,7)),...record};
+ if(list==='rows'&&type==='output'&&record&&!record.shift)defaults.shift='unassigned';
+ if(list==='rows'&&type==='settledRevenue')defaults.revenueType=record?revenueTypeOf(record):mMaster('revenueTypes',c)[0]?.id;
+ if(list==='revenueTypes')defaults.quantity=record?.quantity??'no';
+ if(list==='shifts')defaults.total=record?.total?'yes':'no';
+ if(list==='targets'){defaults.key=record?.key??detailMetric;defaults.direction=record?.direction??measureSetting(defaults.key,c).direction;defaults.use=record?.use??'rank'}
+ $('monthFields').innerHTML=fields.map(f=>field(f,defaults)).join('');
+ if(list==='rows'&&type==='expense')refreshExpenseFields();
+ if(list==='targets')updateTargetHint(defaults.key,c);
+ $('monthEditor').showModal();
+}
 function masterUnique(list,r){
  const items=mMaster(list,r.company);
  if(items.some(x=>x.id!==r.id&&sameName(x.name,r.name)&&(list!=='models'||sameName(x.customer,r.customer))))throw Error('Mục này đã có trong Setup master của nhà máy.');
@@ -1412,7 +1634,7 @@ async function mTemplate(kind=monthlyKind,records=[],filename='SMP-KPI-'+kind+'.
 }
 const xmlChildren=(root,name)=>Array.from(root.getElementsByTagNameNS('*',name));
 const textNodes=node=>xmlChildren(node,'t').map(t=>t.textContent).join('');
-async function xlsxRows(file){
+async function xlsxRows(file,sheetName){
  const zip=await JSZip.loadAsync(await file.arrayBuffer());
  async function read(path,required=true){
   const entry=zip.file(path);
@@ -1423,7 +1645,9 @@ async function xlsxRows(file){
  }
  const book=await read('xl/workbook.xml');
  const rels=await read('xl/_rels/workbook.xml.rels');
- const sheet=xmlChildren(book,'sheet')[0];
+ const sheets=xmlChildren(book,'sheet');
+ const sheet=sheetName?sheets.find(s=>s.getAttribute('name')===sheetName):sheets[0];
+ if(!sheet)throw Error('Không tìm thấy sheet “'+sheetName+'”.');
  const rid=sheet&&[...sheet.attributes].find(a=>a.localName==='id')?.value;
  const target=xmlChildren(rels,'Relationship').find(r=>r.getAttribute('Id')===rid)?.getAttribute('Target');
  if(!target||target.includes('..'))throw Error('Không tìm thấy trang tính đầu tiên.');
@@ -1448,7 +1672,7 @@ async function xlsxRows(file){
  const rows=xmlChildren(xml,'row');
  if(rows.length>10001)throw Error('Mỗi tệp hỗ trợ tối đa 10.000 dòng dữ liệu.');
  return rows.map((r,i)=>{
-  const cells=[],numeric=[],dates=[];
+  const cells=[],numeric=[],dates=[],rawValues=[];
   for(const [j,c] of xmlChildren(r,'c').entries()){
    const column=(c.getAttribute('r')??'').match(/^[A-Z]+/i)?.[0]?.toUpperCase();
    let k=0;
@@ -1457,10 +1681,11 @@ async function xlsxRows(file){
    const v=xmlChildren(c,'v')[0]?.textContent??'';
    const index=column?k-1:j;
    numeric[index]=(!type||type==='n')&&Boolean(v);
+   if(numeric[index])rawValues[index]=v;
    if(numeric[index])dates[index]=dateCell(v,c.getAttribute('s'));
    cells[index]=type==='s'?(shared[Number(v)]??''):type==='inlineStr'?textNodes(c):v&&isPercent(c.getAttribute('s'))&&!type?String(Number(v)*100):v&&isPercent(c.getAttribute('s'))&&type==='n'?String(Number(v)*100):v;
   }
-  return {line:r.getAttribute('r')??String(i+1),cells,numeric,dates};
+  return {line:r.getAttribute('r')??String(i+1),cells,numeric,dates,rawValues};
  }).filter(r=>r.cells.some(v=>String(v??'').trim()!==''));
 }
 const excelNum=v=>{
@@ -1678,9 +1903,19 @@ function validateMonthly(raw,checked){
  try {
   data=checked;data.monthly=monthlyBlank();
   const ids=new Set();
-  for(const kind of ['categories','shifts','models','revenueTypes','expenseOptions','expenseItems','rows','targets','definitions']){
-   if(['targets','definitions','revenueTypes','expenseOptions','expenseItems'].includes(kind)&&raw[kind]===undefined)continue;
-   if(kind==='revenueTypes')data.monthly.revenueTypes=[];
+  if(raw.productionTotals!==undefined){
+   if(!Array.isArray(raw.productionTotals))throw Error('Dữ liệu tổng sản lượng không hợp lệ.');
+   const keys=new Set();
+   for(const r of raw.productionTotals){
+    const row=productionTotalRow(r);
+    const key=JSON.stringify([row.company,row.type,row.year,row.month]);
+    if(keys.has(key))throw Error('Trùng kỳ tổng sản lượng.');
+    keys.add(key);data.monthly.productionTotals.push(row);
+   }
+  }
+  for(const kind of ['categories','shifts','models','revenueTypes','pendingCategories','expenseOptions','expenseItems','rows','targets','definitions']){
+   if(['targets','definitions','revenueTypes','pendingCategories','expenseOptions','expenseItems'].includes(kind)&&raw[kind]===undefined)continue;
+   if(['revenueTypes','pendingCategories'].includes(kind))data.monthly[kind]=[];
    if(!Array.isArray(raw[kind]))throw Error('Tệp sao lưu thiếu dữ liệu tháng.');
    for(const item of raw[kind]){
     if(!item||typeof item.id!=='string'||!item.id||ids.has(item.id)||!data.companies.some(c=>c.id===item.company))throw Error('Mã dữ liệu tháng hoặc nhà máy không hợp lệ.');
@@ -1716,7 +1951,7 @@ function validateMonthly(raw,checked){
  }finally{data=prior}
 }
 
-const rateMeasures=new Set(['unplan','attendance','iqc','oqc','st']);
+const rateMeasures=new Set(['unplan','attendance','iqc','oqc','st','stA','stC','profitMargin','wageShare','otherExpenseShare']);
 const lowMeasures=new Set(['expense','unplan','pending','iqc']);
 const targetDirections=[opt('min','Tối thiểu (càng cao càng tốt)'),opt('max','Tối đa (càng thấp càng tốt)')];
 const targetUses=[opt('rank','Tính vào xếp hạng'),opt('internal','Theo dõi nội bộ')];
@@ -1782,7 +2017,7 @@ function targetProgress(t,actual){
  return {percent:Math.max(0,pct),hit};
 }
 function annualRows(c,year,through){
- return monthly().rows.filter(r=>r.company===c&&r.year===year&&(!through||r.month<=through)).concat(customPeriodRows(c,year,1,through||12));
+ return productionScope(c,year,1,through||12);
 }
 function factoryEvaluation(c,year,through){
  const rows=annualRows(c,year,through);
@@ -1828,14 +2063,69 @@ function mobileKpiValue(key,value){
  const scale=Math.abs(value)>=1e9?1e9:1e6;
  return num(value/scale)+(scale===1e9?' tỷ ':' triệu ')+unit;
 }
-function kpiReportCards(rows){
+function overviewSections(rows){
+ const groups=[
+  ['Sản lượng',['output','settledOutput']],
+  ['Doanh thu, chi phí và lợi nhuận',['revenue','expense','profit','profitMargin']],
+  ['Hiệu suất và nhân lực',['st','stA','stC','people','attendance']],
+  ['Chất lượng và tổn thất',['unplan','pending','iqc','oqc']],
+  ['Chỉ số bổ sung',measureOptions().filter(([key])=>key.startsWith('custom:')).map(([key])=>key)]
+ ];
+ return groups.filter(([,keys])=>keys.length).map(([label,keys])=>'<section class="overview-group"><h2>'+esc(label)+'</h2><div class="tiles kpi-overview">'+kpiReportCards(rows,keys)+'</div></section>').join('');
+}
+function kpiReportCards(rows,keys){
  const results=new Map(factoryEvaluation(company,reportYear,reportMonth).results.map(r=>[r.t.key,r]));
- return measureOptions().map(([key,label])=>{
+ const matched=reportMonth?null:matchedYearMonths(reportYear);
+ return keys.map(key=>{
+  const label=measureLabel(key);
   const value=mMeasure(rows,key),full=mFormat(key,value);
   return '<article class="tile kpi-summary"><button type="button" class="kpi-launch" data-monthly="open-kpi" data-value="'+esc(key)+'" aria-haspopup="dialog">'+
   '<span class="kpi-heading"><span>'+esc(label)+'</span><i aria-hidden="true">+</i></span><strong class="kpi-value" title="'+esc(full)+'"><span class="kpi-value-full">'+esc(full)+'</span><span class="kpi-value-short">'+esc(mobileKpiValue(key,value))+'</span></strong>'+
-  goalMeter(results.get(key))+'</button></article>';
+  overviewDeltas(key,value,matched)+financeMix(rows,key)+goalMeter(results.get(key))+'</button></article>';
  }).join('');
+}
+function financeMix(rows,key){
+ const children=key==='revenue'?['salesRevenue','scrapRevenue','otherRevenue']:key==='expense'?['wageExpense','otherExpense']:[];
+ if(!children.length)return '';
+ const total=mMeasure(rows,key);
+ const month=reportMonth||Math.max(0,...rows.filter(r=>r.type===(key==='expense'?'expense':'settledRevenue')).map(r=>r.month));
+ const current=month?mRowScope(reportYear,month):[];
+ const prior=month?mRowScope(month===1?reportYear-1:reportYear,month===1?12:month-1):[];
+ const lastYear=month?mRowScope(reportYear-1,month):[];
+ const label=reportMonth?'So sánh theo tháng':'So sánh tháng gần nhất'+(month?' (T'+month+')':'');
+ return '<span class="finance-mix"><small>'+esc(label)+'</small>'+children.map(child=>{
+  const value=mMeasure(rows,child),part=value!=null&&total?rateText(value/total*100):'—';
+  const now=mMeasure(current,child);
+  return '<span><b>'+esc(measureLabel(child))+'</b><span>'+esc(mobileKpiValue(child,value))+' · '+esc(part)+'</span><small>Tháng trước: '+esc(describeDelta(child,now,mMeasure(prior,child))[0])+'<br>Cùng kỳ: '+esc(describeDelta(child,now,mMeasure(lastYear,child))[0])+'</small></span>';
+ }).join('')+'</span>';
+}
+function expenseComparisonTable(rows){
+ const month=reportMonth||Math.max(0,...rows.filter(r=>r.type==='expense').map(r=>r.month));
+ if(!month)return '';
+ const current=mRowScope(reportYear,month),previous=mRowScope(month===1?reportYear-1:reportYear,month===1?12:month-1),prior=mRowScope(reportYear-1,month);
+ const expenses=list=>list.filter(r=>r.type==='expense');
+ const total=mMeasure(rows,'expense');
+ function breakdown(field,title){
+  const groups=list=>new Map(groupBy(expenses(list),r=>r[field]||'Chưa phân loại').map(([name,items])=>[name,sum(items,r=>r.value)]));
+  const [shown,now,before,last]=[rows,current,previous,prior].map(groups);
+  const delta=(map,name,list)=>describeDelta('expense',expenses(current).length?(now.get(name)??0):null,expenses(list).length?(map.get(name)??0):null)[0];
+  return '<h3>'+esc(title)+'</h3>'+table(['Tên','Giá trị','% tổng chi phí','So với tháng trước','So với cùng kỳ'],[...new Set([...shown.keys(),...before.keys(),...last.keys()])].sort((a,b)=>(shown.get(b)??0)-(shown.get(a)??0)).map(name=>[
+   esc(name),esc(mFormat('expense',shown.get(name)??0)),esc(total?rateText((shown.get(name)??0)/total*100):'—'),
+   esc(delta(before,name,previous)),esc(delta(last,name,prior))
+  ]));
+ }
+ return '<p>Chênh lệch tính cho tháng '+month+'/'+reportYear+'. Tỷ trọng tính theo kỳ đang xem.</p>'+breakdown('costType','Theo loại chi phí')+breakdown('name','Theo khoản mục');
+}
+function overviewDeltas(key,value,matched){
+ const lines=reportMonth?comparePeriods().map(([label,y,m])=>[label,value,mMeasure(mRowScope(y,m),key)]):[samePeriodComparison(key,matched,reportYear-1)];
+ if(!reportMonth&&(key==='people'||isOfficialHeadcountKpi(key)||Object.hasOwn(officialST,key))){
+  const newest=Array.from({length:12},(_,i)=>12-i).find(m=>mMeasure(mRowScope(reportYear,m),key)!=null);
+  if(newest){
+   const prior=mRowScope(newest===1?reportYear-1:reportYear,newest===1?12:newest-1);
+   lines.unshift(['Tháng '+newest+' so với tháng trước',mMeasure(mRowScope(reportYear,newest),key),mMeasure(prior,key)]);
+  }
+ }
+ return '<span class="overview-deltas">'+lines.map(([label,current,prior])=>'<span><small>'+esc(label)+'</small><b>'+esc(describeDelta(key,current,prior)[0])+'</b></span>').join('')+'</span>';
 }
 let analysisOpen=false;
 function kpiPair(key,label,current,prior){
@@ -1854,7 +2144,7 @@ function showKpiComparison(key){
  $('kpiDialogTitle').textContent=measureLabel(key);
  $('kpiDialogBody').innerHTML='<strong class="kpi-dialog-value">'+esc(mFormat(key,value))+'</strong>'+
  (target?'<div class="kpi-dialog-target"><small class="kpi-target-exact">Mục tiêu năm · '+(target.t.direction==='min'?'≥ ':'≤ ')+esc(mFormat(key,target.t.value))+'</small>'+(target.through&&target.through<12?'<small class="kpi-target-exact">Lũy kế · '+esc(targetThresholdLabel(target,key))+'</small>':'')+goalMeter(target)+'</div>':'')+
- comparisons.map(([label,a,b])=>kpiPair(key,label,a,b)).join('')+
+ comparisons.map(([label,a,b])=>kpiPair(key,label,a,b)).join('')+(key==='expense'?expenseComparisonTable(rows):'')+
  mButton('detail','Xem biểu đồ và chi tiết','primary','data-value="'+esc(key)+'"');
  $('kpiComparisonDialog').showModal();
 }
@@ -1920,6 +2210,19 @@ function goalBadge(r){
  const [status,label]=goalStatus(r);
  return '<span class="target-badge '+status+'">'+esc(label)+'</span>';
 }
+function ratedKpiTable(plant){
+ if(!plant.rated.length)return '<p class="empty">Chưa có KPI được chọn tính điểm cho năm này.</p>';
+ const weight=10/plant.rated.length;
+ const formatPoints=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4});
+ const rows=plant.rated.map(r=>{
+  const {key,direction,value}=r.t;
+  const annual=(direction==='min'?'≥ ':'≤ ')+mFormat(key,value);
+  return [esc(measureLabel(key)),esc(mFormat(key,r.actual)),esc(annual),esc(targetThresholdLabel(r,key)),goalBadge(r),
+   esc((r.actual==null?'—':formatPoints.format(r.hit?weight:0))+' / '+formatPoints.format(weight))];
+ });
+ return table(['KPI tính điểm','Kết quả','Mục tiêu năm','Ngưỡng áp dụng','Đánh giá','Điểm'],rows)+
+  '<p>Mỗi KPI tính điểm có trọng số bằng nhau. KPI chưa có số liệu chưa đóng góp điểm.</p>';
+}
 function rankingPanel(){
  const plant=factoryEvaluation(company,reportYear,reportMonth);
  const key=detailMetric,r=plant.results.find(x=>x.t.key===key);
@@ -1927,7 +2230,7 @@ function rankingPanel(){
  const row=[esc(companyName(company)),r?esc(targetThresholdLabel(r,key)):'—',esc(mFormat(key,actual)),r?rateText(r.percent):'—',r?goalBadge(r):'Chưa đặt mục tiêu',r?(r.t.use==='rank'?'Tính điểm':'Nội bộ'):'—'];
  const percent=plant.score===null?null:plant.score*10;
  return '<section class="panel comparison-panel"><h2>Mục tiêu năm '+reportYear+' · '+esc(measureLabel(key))+'</h2>'+table(['Nhà máy','Mục tiêu áp dụng','Kết quả lũy kế','Hoàn thành','Đánh giá','Phạm vi'],[row])+'</section>'+
- '<section class="panel comparison-panel"><h2>Kết quả mục tiêu KPI · '+reportYear+'</h2><p>'+esc(reportMonth?'Tạm tính đến hết tháng '+reportMonth:'Theo dữ liệu đã nhập của cả năm')+'</p><div class="smp-summary"><strong>'+esc(companyName(company))+'</strong><span>'+num(plant.done)+' / '+num(plant.rated.length)+' KPI tính điểm đã đạt</span><strong>'+(percent===null?'Chưa có điểm':rateText(percent)+' mục tiêu đã đạt · '+num(plant.score)+' / 10 điểm')+'</strong></div></section>';
+ '<section class="panel comparison-panel"><h2>Kết quả mục tiêu KPI · '+reportYear+'</h2><p>'+esc(reportMonth?'Tạm tính đến hết tháng '+reportMonth:'Theo dữ liệu đã nhập của cả năm')+'</p><div class="smp-summary"><strong>'+esc(companyName(company))+'</strong><span>'+num(plant.done)+' / '+num(plant.rated.length)+' KPI tính điểm đã đạt</span><strong>'+(percent===null?'Chưa có điểm':rateText(percent)+' mục tiêu đã đạt · '+num(plant.score)+' / 10 điểm')+'</strong></div>'+ratedKpiTable(plant)+'</section>';
 }
 function targetsMaster(c){
  const targets=monthly().targets.filter(t=>t.company===c&&t.year===reportYear);
