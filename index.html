@@ -177,7 +177,8 @@ const iso=d=>d.toISOString().slice(0,10);
 const shift=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
 const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
-const labor=['Chính thức','Sinh viên','Thời vụ dài hạn','Thời vụ ngắn hạn'];
+const labor=['Chính thức','Sinh viên','Thời vụ dài hạn','Thời vụ ngắn hạn','Thời vụ nước ngoài'];
+const laborFromExcel={ct:'Chính thức',sv:'Sinh viên','tv dn':'Thời vụ dài hạn','tv nn':'Thời vụ nước ngoài'};
 const costTypes=['Cố định','Biến đổi'];
 const qualityTypes=['IQC','OQC','Phản hồi khách hàng'];
 const names={production:'Sản lượng & doanh thu',cost:'Chi phí',staff:'Nhân lực',loss:'Loss & Unplan',quality:'Chất lượng & phản hồi',custom:'KPI tùy chỉnh'};
@@ -565,7 +566,7 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('button');
  if(!btn)return;
  const {view:nextView,action,kind,id}=btn.dataset;
- if(nextView){view=nextView;if(view==='overview')monthlyTab='report';else if(view==='settings'&&monthlyTab==='report')monthlyTab='input';render();say();return}
+ if(nextView){view=nextView;if(view==='overview')monthlyTab='report';else if(view==='settings'&&monthlyTab==='report')monthlyTab='master';render();say();return}
  if(action==='new'||action==='edit')openEditor(kind,id);
  if(action==='delete')remove(kind,id);
  if(action==='export')download();
@@ -596,7 +597,9 @@ $('backup').addEventListener('change',async e=>{
  }catch(err){say('Không thể khôi phục tệp. '+err.message)}
 });
 const monthLabels=Array.from({length:12},(_,i)=>'Tháng '+(i+1));
-const monthlyKinds={settledRevenue:'Doanh thu kế toán',revenue:'Doanh thu theo sản lượng (dự tính)',expense:'Chi phí',unplan:'Unplan Samsung',pending:'Pending loss',people:'Nhân lực',iqc:'Lỗi IQC',oqc:'Lỗi OQC',output:'Sản lượng',st:'Hiệu suất ST'};
+const masterInputKinds=['settledRevenue','expense','unplan','pending','people','output','settledOutput'];
+const overviewKeys=['output','settledOutput','revenue','expense','profit','people','unplan','pending'];
+const monthlyKinds={settledOutput:'Sản lượng kế toán chốt',settledRevenue:'Doanh thu kế toán',revenue:'Doanh thu theo sản lượng (dự tính)',expense:'Chi phí',unplan:'Unplan Samsung',pending:'Pending loss',people:'Nhân lực',iqc:'Lỗi IQC',oqc:'Lỗi OQC',output:'Sản lượng',st:'Hiệu suất ST'};
 const workbookMeasures={
  salesRevenue:'Doanh thu bán hàng',scrapRevenue:'Doanh thu phế',otherRevenue:'Doanh thu khác',
  wageExpense:'Chi phí lương',otherExpense:'Chi phí khác',profitMargin:'Biên lợi nhuận',
@@ -606,6 +609,7 @@ const workbookMeasures={
 const monthlyMeasures={...workbookMeasures,revenue:'Doanh thu kế toán',expense:'Chi phí',profit:'Lợi nhuận',unplan:'Tỷ lệ Unplan Samsung',pending:'Pending loss',people:'Nhân lực',attendance:'Tỷ lệ đi làm',iqc:'Tỷ lệ NG IQC',oqc:'Tỷ lệ NG OQC',output:'Sản lượng thực tế',settledOutput:'Sản lượng khách hàng chốt',st:'Hiệu suất ST'};
 const monthStyles='<style>.monthstrip{display:grid;grid-template-columns:repeat(12,minmax(75px,1fr));gap:5px;overflow:auto;padding:3px 3px 9px}.monthstrip button{white-space:nowrap;padding:8px 5px;font-size:.88rem}.monthstrip .active{background:#2e4284;color:white;border-color:#2e4284;border-bottom:3px solid #f1921f}.monthly-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.monthly-controls label{display:grid;gap:4px;font-weight:650;font-size:.9rem}.monthly-controls input{width:114px}.mchart{display:grid;grid-template-columns:repeat(var(--count),minmax(66px,1fr));gap:5px;overflow:auto;margin-top:14px}.mbucket{display:grid;grid-template-rows:76px 76px auto;text-align:center;font-size:.78rem}.mbucket .upper,.mbucket .lower{display:flex;justify-content:center;position:relative}.mbucket .upper{align-items:end;border-bottom:1px solid #a6afd0}.mbucket .lower{align-items:start}.mbucket b{display:block;width:55%;background:#2e4284;border-radius:4px 4px 0 0}.mbucket .lower b{background:#f1921f;border-radius:0 0 4px 4px}.mbucket .mvalue{display:block;color:#4c587c;font-size:.73rem;overflow-wrap:anywhere}.details{margin-top:12px}.details summary{font-weight:700;cursor:pointer;margin-bottom:10px}#monthlyImport[hidden]{display:none}</style>';
 document.head.insertAdjacentHTML('beforeend',monthStyles);
+let masterSection='data';
 let reportYear=Number(date.slice(0,4)),reportMonth=Number(date.slice(5,7)),monthlyKind='settledRevenue',monthlyMeasure='revenue',compareMode='yoy',monthlyTab='report';
 let modelImport=null;
 const monthUpload=document.createElement('input');
@@ -774,10 +778,11 @@ function mFields(type,c,record){
   expense:[T('costType','Loại chi phí'),T('costGroup','Nhóm chi phí'),T('name','Tên chi phí cụ thể'),N('value','Giá trị (VND)',null)],
   unplan:[measured('input','Input value'),measured('unplan','Unplan value')],
   pending:[model,S('lossCategory','Chủng loại Pending loss',pendingCategoryOptions(c,record?.lossCategory)),T('material','Material code'),N('qty','Số lượng',null),N('pending','Pending loss',null)],
-  people:[S('labor','Loại nhân lực',labor.map(x=>opt(x))),T('department','Bộ phận'),integer('qty','Active'),{...integer('working','Working'),required:!record||record.working!=null},...(record&&record.working==null?[rate('attendance','Tỷ lệ đi làm cũ (%)')]:[])],
+  people:[S('labor','Loại nhân lực',labor.map(x=>opt(x))),T('department','Bộ phận'),{...integer('qty','Active'),required:false},integer('working','Working'),...(record&&record.working==null?[rate('attendance','Tỷ lệ đi làm cũ (%)')]:[])],
   iqc:[model,T('vendor','Vendor'),integer('input','Input'),integer('ng','Số lượng NG')],
   oqc:[model,integer('input','Số lượng Output'),integer('ng','Số lượng NG')],
-  output:[model,S('shift','Ca',[...(record&&!record.shift?[opt('unassigned','Chưa ghi ca')]:[]),...fromList(mMaster('shifts',c))]),integer('qty','Số lượng')],
+  settledOutput:[integer('qty','Sản lượng')],
+  output:[model,S('shift','Ca',[opt('unassigned','Chưa ghi ca'),...fromList(mMaster('shifts',c))]),integer('qty','Số lượng')],
   st:[S('shift','Ca',fromList(mMaster('shifts',c))),model,rate('efficiency','Hiệu suất (%)')]
  };
  return [...monthlyDateFields,...specs[type]];
@@ -805,7 +810,10 @@ function mRecord(type,src,c,old){
  const fields=mFields(type,c,old??(type==='output'&&!src.shift?{}:undefined));
  const omitted=new Set();
  if(type==='settledRevenue')for(const key of ['settledQty','carryQty','carryAmount'])if(src[key]===''||src[key]==null)omitted.add(key);
- if(type==='people'&&(src.working===''||src.working==null))omitted.add('working');
+ if(type==='people'){
+  if(src.qty===''||src.qty==null)omitted.add('qty');
+  if((src.working===''||src.working==null)&&old&&old.working==null)omitted.add('working');
+ }
  if(type==='pending'){
   if(!src.lossCategory)omitted.add('lossCategory');
   else if(src.lossCategory!==old?.lossCategory){
@@ -848,14 +856,15 @@ function mRecord(type,src,c,old){
  if(type==='people'){
   if(row.working==null)row.attendance=mNormalize(src,[{...N('attendance','Tỷ lệ đi làm cũ (%)'),max:100}]).attendance;
   else {
-   if(row.working>row.qty)throw Error('Working không được vượt Active.');
-   row.attendance=ratio(row.working,row.qty)??0;
+   if(row.qty!=null&&row.working>row.qty)throw Error('Working không được vượt Active.');
+   if(row.qty!=null)row.attendance=ratio(row.working,row.qty)??0;
   }
  }
 
+ if(['output','settledOutput','people'].includes(type)&&(src.masterInput===true||!old))row.masterInput=true;
  const model=byM('models',row.model);
  if(model){
-  row.category=model.category;
+  row.category=type==='output'&&byM('categories',src.category)?.company===c?src.category:type==='output'&&old?.model===model.id&&old.category?old.category:model.category;
   if(type==='output')row.customer=old?.model===model.id?(old.customer??model.customer):model.customer;
   if(type==='revenue'){
    row.customer=model.customer;
@@ -931,14 +940,16 @@ function productionScope(c,year,from,to){
  const savedTypes=new Set(official.map(r=>r.type));
  official.push(...local.filter(r=>r.company===c&&r.year===year&&!savedTypes.has(r.type)));
  const authoritative=new Set(official.map(r=>r.type));
+ const managed=new Set(store.rows.filter(r=>r.company===c&&r.year===year&&r.masterInput).map(r=>r.type+':'+r.month));
+ const rawPeople=r=>managed.has('people:'+r.month);
  return store.rows.filter(r=>r.company===c&&r.year===year&&r.month>=from&&r.month<=to&&
- !(r.type==='output'&&authoritative.has('output'))&&
+ !(['output','settledOutput'].includes(r.type)&&authoritative.has(r.type)&&!managed.has(r.type+':'+r.month))&&
  !(r.type==='st'&&authoritative.has(officialST.st)))
- .map(r=>r.type==='people'&&authoritative.has('peopleOfficial')?{...r,type:'peopleAttendance'}:r)
- .concat(official.filter(r=>r.month>=from&&r.month<=to),customPeriodRows(c,year,from,to));
+ .map(r=>r.type==='people'&&authoritative.has('peopleOfficial')&&!rawPeople(r)?{...r,type:'peopleAttendance'}:r)
+ .concat(official.filter(r=>r.month>=from&&r.month<=to&&!managed.has((r.type==='peopleOfficial'||r.type==='peopleCTOfficial'?'people':r.type)+':'+r.month)),customPeriodRows(c,year,from,to));
 }
 const mRowScope=(year,month)=>productionScope(company,year,month||1,month||12);
-const yearlyHead=rows=>average(groupBy(rows,r=>r.month).map(([,items])=>sum(items,r=>r.qty)));
+const yearlyHead=rows=>average(groupBy(rows.filter(r=>r.qty!=null),r=>r.month).map(([,items])=>sum(items,r=>r.qty)));
 function stValue(rows){
  const groups=groupBy(rows,r=>JSON.stringify([r.company,r.year,r.month,r.model]));
  return average(groups.map(([,items])=>{
@@ -973,11 +984,14 @@ function isOfficialHeadcountKpi(key){
 function mMeasure(rows,key){
  if(isOfficialHeadcountKpi(key)){
   const official=rows.filter(r=>r.type==='peopleCTOfficial');
-  if(official.length)return Math.round(average(official.map(r=>r.qty)));
+  if(official.length){
+   const imported=rows.filter(r=>r.type==='people'&&sameName(r.labor,'Chính thức'));
+   return Math.round(yearlyHead([...official,...imported]));
+  }
  }
  if(key==='people'){
-  const values=rows.filter(r=>r.type==='peopleOfficial');
-  if(values.length)return Math.round(average(values.map(r=>r.qty)));
+  const values=rows.filter(r=>['peopleOfficial','people'].includes(r.type));
+  if(values.some(r=>r.type==='peopleOfficial'))return Math.round(yearlyHead(values));
  }
  if(Object.hasOwn(officialST,key)){
   const values=rows.filter(r=>r.type===officialST[key]);
@@ -995,7 +1009,7 @@ function mMeasure(rows,key){
   return settled===null?null:settled-(mMeasure(rows,'expense')??0);
  }
  if(key==='attendance'){
-  const people=rows.filter(x=>x.type==='people'||x.type==='peopleAttendance');
+  const people=rows.filter(x=>(x.type==='people'||x.type==='peopleAttendance')&&x.qty>0&&Number.isFinite(x.attendance));
   return multiplicative(sum(people,x=>x.attendance*x.qty),sum(people,x=>x.qty));
  }
  if(!r.length)return null;
@@ -1030,7 +1044,7 @@ function mFormat(key,value){
 }
 const monthSubs={revenue:'Theo báo cáo kinh doanh cuối tháng của kế toán',expense:'Tổng giá trị khoản mục',profit:'Doanh thu kế toán trừ chi phí đã nhập',unplan:'Unplan / Input',pending:'Tổng pending loss',people:'Số Active bình quân tháng khi xem năm',attendance:'Bình quân gia quyền theo nhân lực',iqc:'NG / Input',oqc:'Output / NG',output:'Cộng sản lượng thực tế theo kỳ, ưu tiên dòng theo ca nếu có cả dòng Total',settledOutput:'Số lượng đã được khách hàng chốt trong kỳ',st:'Ưu tiên ca tổng hợp theo model'};
 function metricStrip(){
- return '<div class="metric-strip" role="group" aria-label="Chỉ số so sánh">'+measureOptions().map(([key,label])=>mButton('chart-measure',label,key===monthlyMeasure?'active':'','data-value="'+key+'" aria-pressed="'+(key===monthlyMeasure)+'"')).join('')+'</div>';
+ return '<div class="metric-strip" role="group" aria-label="Chỉ số so sánh">'+measureOptions().filter(([key])=>overviewKeys.includes(key)).map(([key,label])=>mButton('chart-measure',label,key===monthlyMeasure?'active':'','data-value="'+key+'" aria-pressed="'+(key===monthlyMeasure)+'"')).join('')+'</div>';
 }
 
 function samsungValues(rows){
@@ -1171,12 +1185,13 @@ function mChart(){
  }).join('')+'</div>');
 }
 const mColumns={
+ settledOutput:['Sản lượng'],
  settledRevenue:['Loại doanh thu','Khách hàng / Đối tượng','Số lượng chốt','Số lượng chuyển kỳ sau','Doanh thu kế toán','Số tiền chuyển kỳ sau','Ghi chú đối soát'],
  revenue:['Khách hàng','Model','Chủng loại','Số lượng','Đơn giá','Doanh thu dự tính'],
  expense:['Loại chi phí','Nhóm chi phí','Tên chi phí cụ thể','Giá trị'],
  unplan:['Input value','Unplan value','Tỷ lệ'],pending:['Chủng loại','Model','Material code','Số lượng','Pending loss'],
  people:['Loại nhân lực','Bộ phận','Active','Working','Tỷ lệ đi làm'],iqc:['Model','Vendor','Input','Số lượng NG','Tỷ lệ NG'],
- oqc:['Model','Output','Số lượng NG','Tỷ lệ Output / NG'],output:['Chủng loại','Model','Khách hàng','Ca','Số lượng'],st:['Ca','Model','Hiệu suất']
+ oqc:['Model','Output','Số lượng NG','Tỷ lệ Output / NG'],output:['Khách hàng','Model','Chủng loại','Số lượng'],st:['Ca','Model','Hiệu suất']
 };
 function mCells(r){
  const m=mName('models',r.model),cat=mName('categories',r.category);
@@ -1186,10 +1201,11 @@ function mCells(r){
   case 'expense':return [r.costType,r.costGroup,r.name,money(r.value)];
   case 'unplan':return [num(r.input),num(r.unplan),percent(r.unplan,r.input)];
   case 'pending':return [r.lossCategory||'Chưa phân loại',m,r.material,num(r.qty),num(r.pending)];
-  case 'people':return [r.labor,r.department,num(r.qty),r.working==null?'—':num(r.working),r.qty?rateText(r.attendance):'—'];
+  case 'people':return [r.labor,r.department,r.qty==null?'—':num(r.qty),r.working==null?'—':num(r.working),r.qty?rateText(r.attendance):'—'];
   case 'iqc':return [m,r.vendor,num(r.input),num(r.ng),percent(r.ng,r.input)];
   case 'oqc':return [m,num(r.input),num(r.ng),percent(r.input,r.ng)];
-  case 'output':return [cat,m,outputCustomer(r),r.shift?mName('shifts',r.shift):'Chưa ghi ca',num(r.qty)];
+  case 'output':return [outputCustomer(r),m,cat,num(r.qty)];
+  case 'settledOutput':return [num(r.qty)];
   case 'st':return [mName('shifts',r.shift),m,rateText(r.efficiency)];
  }
 }
@@ -1303,7 +1319,6 @@ function mReport(){
  const rows=mRowScope(reportYear,reportMonth);
  return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" step="1" value="'+reportYear+'"></label>'+
  mButton('month','Cả năm',reportMonth===0?'primary':'','data-value="0" aria-pressed="'+(reportMonth===0)+'"')+'</div><div class="monthstrip" aria-label="Tháng trong năm">'+monthLabels.map((m,i)=>mButton('month',m,reportMonth===i+1?'active':'','data-value="'+(i+1)+'" aria-pressed="'+(reportMonth===i+1)+'"')).join('')+'</div></section>'+
- '<details class="panel"><summary>Nguồn sản lượng, hiệu suất ST và nhân lực</summary><p>Nhập hai sheet sản lượng, Hiệu suất_năm và Nhân lực từ Phân tích tổng hợp. Báo cáo dùng tổng tháng trong file cho các năm đã nhập.</p><label>File Excel <input id="productionWorkbook" type="file" accept=".xlsx,.xlsm"></label></details>'+
  overviewSections(rows)+
  panel('Biểu đồ so sánh',mChart(),true)+
  '<details id="kpiExplore" class="panel kpi-explore"'+(analysisOpen?' open':'')+'><summary>Chi tiết theo nhà máy và mục tiêu</summary>'+
@@ -1356,11 +1371,11 @@ function mInput(){
  const rows=monthly().rows.filter(r=>r.company===mPlant()&&r.year===reportYear&&(!reportMonth||r.month===reportMonth));
  const latest=rows.some(r=>r.type===monthlyKind)?null:latestMonthlyRow(monthlyKind);
  const outside=latest?'<div class="notice">Kỳ đang lọc chưa có dữ liệu cho nhóm này. Kỳ gần nhất có dữ liệu: '+latest.month+'/'+latest.year+' '+mButton('latest-month','Mở kỳ gần nhất')+'</div>':'';
- const totalKey=monthlyKind==='settledRevenue'?'revenue':monthlyKind==='expense'?'expense':null;
+ const totalKey=({settledRevenue:'revenue',expense:'expense',output:'output',settledOutput:'settledOutput',people:'people',pending:'pending',unplan:'unplan'})[monthlyKind]??null;
  const total=totalKey===null?null:mMeasure(rows,totalKey);
- const totalLabel=totalKey==='expense'?'Tổng chi phí':'Tổng doanh thu kế toán';
- const revenueHelp=monthlyKind==='settledRevenue'?'<p>Dòng phát sinh cần Năm, Tháng, Khách hàng, Loại doanh thu và Số tiền. Có thể bỏ dòng doanh thu phế hoặc doanh thu khác không phát sinh, hoặc để Số tiền trống. Các cột số lượng chốt và chuyển kỳ có thể để trống.</p>':monthlyKind==='expense'?'<p>Chọn tên đã thiết lập trong Danh mục. Kỳ tháng dùng cấu hình có hiệu lực đến cuối tháng.</p>':monthlyKind==='revenue'?'<p>Dữ liệu dự tính theo sản lượng × đơn giá, dùng để đối chiếu và lập dự toán.</p>':'';
- return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" value="'+reportYear+'"></label>'+selectFilter('mMonth','Tháng',String(reportMonth),[opt('0','Cả năm'),...monthLabels.map((m,i)=>opt(String(i+1),m))])+selectFilter('mDetail','Nhóm chỉ số',monthlyKind,Object.entries(monthlyKinds))+'</div>'+
+ const totalLabel=monthlyKind==='people'&&!reportMonth?'Nhân lực bình quân':monthlyKind==='unplan'?'Tỷ lệ Unplan':'Tổng '+monthlyKinds[monthlyKind].toLocaleLowerCase('vi');
+ const revenueHelp=monthlyKind==='settledRevenue'?'<p>Dòng phát sinh cần Năm, Tháng, Khách hàng, Loại doanh thu và Số tiền. Có thể bỏ dòng doanh thu phế hoặc doanh thu khác không phát sinh, hoặc để Số tiền trống. Các cột số lượng chốt và chuyển kỳ có thể để trống.</p>':monthlyKind==='expense'?'<p>Chọn tên đã thiết lập trong Danh mục. Kỳ tháng dùng cấu hình có hiệu lực đến cuối tháng.</p>':monthlyKind==='people'?'<p>Active có thể để trống. Working là bắt buộc. Dòng thiếu Working sẽ được báo và bỏ qua.</p>':'';
+ return '<section class="panel"><div class="monthly-controls"><label>Năm <input id="mYear" type="number" min="1900" max="9999" value="'+reportYear+'"></label>'+selectFilter('mMonth','Tháng',String(reportMonth),[opt('0','Cả năm'),...monthLabels.map((m,i)=>opt(String(i+1),m))])+selectFilter('mDetail','Nhóm chỉ số',monthlyKind,masterInputKinds.map(k=>opt(k,monthlyKinds[k])))+'</div>'+
  '<div class="actions">'+mButton('add','+ Nhập tay','primary','data-list="rows"')+mButton('template','Tải mẫu Excel')+mButton('upload','Nhập Excel')+'</div><p>Tệp Excel sẽ được nhập vào <strong>'+esc(companyName(mPlant()))+'</strong>.</p>'+revenueHelp+(monthlyKind==='expense'?'<label><input type="checkbox" id="expenseFullYear"> Đồng bộ cả năm theo Excel</label><p>Khi chọn, Excel sẽ thay toàn bộ chi phí của các năm có dòng hợp lệ trong file, kể cả các tháng không có trong file.</p>':'')+'</section>'+
  '<section class="panel details"><h2>'+esc(monthlyKinds[monthlyKind])+'</h2>'+(total===null?'':'<p><strong>'+totalLabel+': '+esc(mFormat(totalKey,total))+'</strong></p>')+(monthlyKind==='settledRevenue'?accountingDuplicateNotice()+(reportMonth?carrySummary(rows):''):'')+ (monthlyKind==='expense'&&!reportMonth?expenseInputSummary(rows):'')+outside+mTable(rows,monthlyKind,true)+'</section>';
 }
@@ -1391,21 +1406,30 @@ function mMasterView(){
   ['revenueTypes','Loại doanh thu',['Loại doanh thu','Tính sản lượng chốt'],mMaster('revenueTypes',c).map(r=>[r,[r.name,r.quantity==='yes'?'Có':'Không']])],
   ['categories','Chủng loại',['Chủng loại'],mMaster('categories',c).map(r=>[r,[r.name]])],
   ['pendingCategories','Chủng loại Pending loss',['Chủng loại'],mMaster('pendingCategories',c).map(r=>[r,[r.name]])],
-  ['models','Model & đơn giá',[],[]],
   ['shifts','Ca làm việc',['Ca','Ca tổng hợp'],mMaster('shifts',c).map(r=>[r,[r.name,r.total?'Có':'—']])]
  ];
  return '<div class="notice">Model, chủng loại và ca được quản lý riêng theo nhà máy. Đơn giá được lưu trên từng bản ghi doanh thu. Cùng một model có thể có đơn giá riêng theo khách hàng.</div>'+
  '<div class="section-grid">'+items.map(([kind,title,cols,rows])=>panel(title,'<div class="actions">'+mButton('add','+ Thêm','','data-list="'+kind+'"')+(kind==='models'?mButton('template','Tải mẫu Excel','','data-list="models"')+mButton('export-models','Xuất Excel'):'')+'</div>'+(kind==='models'?modelImportPanel(c):'')+
  (kind==='models'?'<div class="monthly-controls details"><label>Tìm model, khách hàng hoặc chủng loại <input type="search" id="modelQuery" style="width:min(100%,23rem)" value="'+esc(modelQuery)+'" placeholder="VD: Samsung Block 3"></label></div><div id="modelFiltered">'+modelFilteredTable(c)+'</div>':table([...cols,'Thao tác'],rows.map(([r,cells])=>[...cells.map(esc),mActions(kind,r.id)]))),kind==='models')).join('')+panel('KPI tùy chỉnh','<p>Nhập giá trị qua Nhập dữ liệu → KPI tùy chỉnh. Có thể chọn các chỉ số này khi đặt mục tiêu năm.</p>'+table(['Chỉ số','Đơn vị','Cách tổng hợp'],available(data.metrics).map(m=>[esc(m.name),esc(m.unit),esc(m.method)])),true)+targetsMaster(c)+panel('Chỉ số bổ sung','<div class="actions"><button data-action="new" data-kind="metrics">+ Thêm chỉ số</button></div>'+table(['Chỉ số','Đơn vị','Cách tổng hợp','Thao tác'],available(data.metrics).map(r=>[esc(r.name),esc(r.unit),esc(r.method),rowActions('metrics',r.id)])),true)+'</div>';
 }
+function masterWorkspace(){
+ const tabs=[['data','Dữ liệu KPI'],['models','Model & đơn giá'],['catalog','Danh mục & thiết lập']];
+ const controls=tabs.map(([k,label])=>mButton('master-section',label,masterSection===k?'primary':'','data-value="'+k+'" aria-pressed="'+(masterSection===k)+'"')).join('');
+ const body=masterSection==='data'?mInput():masterSection==='models'?masterModelPanel(company):mMasterView()+expenseCatalog(company)+settings();
+ return '<div class="toolbar actions" aria-label="Setup master">'+controls+'</div>'+body;
+}
+function masterModelPanel(c){
+ return panel('Model & đơn giá','<div class="actions">'+mButton('add','+ Thêm model','primary','data-list="models"')+mButton('template','Tải mẫu Excel','','data-list="models"')+mButton('export-models','Xuất Excel')+'</div>'+
+ modelImportPanel(c)+'<div class="monthly-controls details"><label>Tìm model, khách hàng hoặc chủng loại <input type="search" id="modelQuery" value="'+esc(modelQuery)+'"></label></div><div id="modelFiltered">'+modelFilteredTable(c)+'</div>',true);
+}
 function mPlant(){return company}
 function renderMonthly(){
  monthly();
- const keys=new Set(measureOptions().map(([key])=>key));
+ const keys=new Set(overviewKeys);
  if(!keys.has(detailMetric))detailMetric='revenue';
  if(!keys.has(monthlyMeasure))monthlyMeasure='revenue';
- const labels=view==='overview'?{report:'Tổng quan KPI'}:{input:'Nhập dữ liệu tháng',master:'Setup master',catalog:'Setup danh mục'};
- if(!Object.hasOwn(labels,monthlyTab))monthlyTab=view==='overview'?'report':'input';
+ const labels=view==='overview'?{report:'Tổng quan KPI'}:{master:'Setup master'};
+ if(!Object.hasOwn(labels,monthlyTab))monthlyTab=view==='overview'?'report':'master';
  const report=monthlyTab==='report';
  $('scope').textContent=companyName(company);
  $('title').textContent=labels[monthlyTab];
@@ -1415,7 +1439,8 @@ function renderMonthly(){
  $('add').hidden=true;
  document.querySelectorAll('nav button').forEach(btn=>{btn.classList.toggle('active',btn.dataset.view===view);btn.setAttribute('aria-current',btn.dataset.view===view?'page':'false')});
  $('toolbar').innerHTML='<div class="actions" aria-label="Chức năng">'+Object.entries(labels).map(([k,label])=>mButton('tab',label,k===monthlyTab?'primary':'','data-value="'+k+'" aria-pressed="'+(k===monthlyTab)+'"')).join('')+'</div><div class="spacer"></div>'+selectFilter('mSite','Nhà máy',company,fromList(data.companies))+(monthlyTab==='master'?mButton('plant','+ Thêm nhà máy'):'');
- $('content').innerHTML=monthlyTab==='report'?mReport():monthlyTab==='input'?mInput():monthlyTab==='master'?mMasterView():expenseCatalog(company)+settings();
+ if(!masterInputKinds.includes(monthlyKind))monthlyKind='settledRevenue';
+ $('content').innerHTML=monthlyTab==='report'?mReport():masterWorkspace();
  const monthStrip=document.querySelector('.monthstrip');
  const activeMonth=monthStrip?.querySelector('[aria-pressed="true"]');
  if(activeMonth&&monthStrip.scrollWidth>monthStrip.clientWidth){
@@ -1540,6 +1565,7 @@ document.addEventListener('click',e=>{
  if(!btn)return;
  const {monthly:action,value,list,id}=btn.dataset;
  if(action==='expense-version')openExpenseVersion(id);
+ if(action==='master-section'&&['data','models','catalog'].includes(value)){masterSection=value;render();say()}
  if(action==='tab'){monthlyTab=value;render();say()}
  if(action==='month'){reportMonth=Number(value);render();say()}
  if(action==='chart-measure'){
@@ -1606,7 +1632,8 @@ const mHeaders={
  people:['Năm','Tháng','Loại nhân lực','Bộ phận','Active','Working'],
  iqc:['Năm','Tháng','Model','Vendor','Input','Số lượng NG'],
  oqc:['Năm','Tháng','Model','Output','Số lượng NG'],
- output:['Năm','Tháng','Chủng loại','Model','Số lượng','Ca','Khách hàng'],
+ output:['Năm','Tháng','Khách hàng','Model','Chủng loại','Số lượng'],
+ settledOutput:['Năm','Tháng','Sản lượng'],
  st:['Năm','Tháng','Ca','Model','Hiệu suất (%)']
 };
 const asXml=x=>String(x).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
@@ -1707,18 +1734,19 @@ function excelReportMonth(raw,year,date){
  if(y!==+year)throw Error('Cột Tháng có năm '+y+' khác cột Năm ('+year+').');
  return m;
 }
-function importMonthRows(kind,rows,c,warnings={blankExpense:0}){
+function importMonthRows(kind,rows,c,warnings={blankExpense:0,missingWorking:[]}){
  if(rows.length<2)throw Error('Tệp cần có tiêu đề và ít nhất một dòng dữ liệu.');
  const key=s=>String(s??'').trim().normalize('NFC').toLocaleLowerCase('vi');
  const header=rows[0].cells.map(key);
  const aliases=kind==='settledRevenue'?{'Số tiền':['Doanh thu kế toán (VND)','Doanh thu chốt (VND)','Số tiền (VND)'],'Khách hàng':['Khách hàng / Đối tượng']}:kind==='people'?{Active:['Số lượng']}:kind==='oqc'?{Output:['Số lượng input','Số lượng output']}:kind==='pending'?{'Chủng loại':['Chủng loại Pending loss']}:null;
- const oldAttendance=header.indexOf(key('Tỷ lệ đi làm (%)'));
- const importHeaders=kind==='settledRevenue'?[...mHeaders[kind],'Ghi chú đối soát']:mHeaders[kind];
+
+ const importHeaders=kind==='settledRevenue'?[...mHeaders[kind],'Ghi chú đối soát']:kind==='output'?[...mHeaders[kind],'Ca']:mHeaders[kind];
  const indexes=importHeaders.map(h=>{
   const accepted=[h,...(aliases?.[h]??[])].map(key);
   const matches=header.flatMap((v,i)=>accepted.includes(v)?[i]:[]);
   if(!matches.length&&kind==='settledRevenue'&&importHeaders.indexOf(h)>=5)return -1;
-  if(!matches.length&&((kind==='pending'&&h==='Chủng loại')||(kind==='output'&&['Ca','Khách hàng'].includes(h))||(kind==='people'&&h==='Working'&&oldAttendance>=0)))return -1;
+  if(!matches.length&&((kind==='pending'&&h==='Chủng loại')||(kind==='output'&&['Ca','Khách hàng'].includes(h))||(kind==='people'&&h==='Active')))return -1;
+  if(!matches.length&&kind==='people'&&h==='Working')throw Error('Thiếu cột Working. Đây là cột bắt buộc khi nhập nhân lực.');
   if(matches.length!==1)throw Error('Cần đúng một cột “'+h+'”. Tải mẫu của nhóm chỉ số đang chọn.');
   return matches[0];
  });
@@ -1730,6 +1758,8 @@ function importMonthRows(kind,rows,c,warnings={blankExpense:0}){
  return rows.slice(1).map(({cells,line,dates})=>{
   try{
    const [year,rawMonth,...v]=indexes.map(i=>String(cells[i]??'').trim());
+   if(kind==='settledOutput'&&!v[0]){warnings.blankSettledOutput=(warnings.blankSettledOutput??0)+1;return null}
+   if(kind==='people'&&!v[3]){(warnings.missingWorking??=[]).push(line);return null}
    if(kind==='expense'&&!v[3]){warnings.blankExpense++;return null}
 
    const model=(name,customer,category)=>{
@@ -1758,10 +1788,15 @@ function importMonthRows(kind,rows,c,warnings={blankExpense:0}){
     case 'expense':obj={costType:v[0],costGroup:v[1],name:v[2],value:excelNum(v[3])};break;
     case 'unplan':obj={input:excelNum(v[0]),unplan:excelNum(v[1])};break;
     case 'pending':obj={model:model(v[0]),material:v[1],qty:excelNum(v[2]),pending:excelNum(v[3]),lossCategory:indexes.at(-1)<0?'':required(v[4],'chủng loại Pending loss')};break;
-    case 'people':obj={labor:labor.find(x=>key(x)===key(v[0])),department:v[1],qty:excelNum(v[2]),working:indexes.at(-1)<0?'':excelNum(required(v[3],'Working')),attendance:excelNum(cells[oldAttendance])};break;
+    case 'people':obj={labor:labor.find(x=>key(x)===key(v[0]))??laborFromExcel[key(v[0]).replace(/\s+/g,' ')],department:v[1],qty:excelNum(v[2]),working:excelNum(v[3])};break;
     case 'iqc':obj={model:model(v[0]),vendor:v[1],input:excelNum(v[2]),ng:excelNum(v[3])};break;
     case 'oqc':obj={model:model(v[0]),input:excelNum(v[1]),ng:excelNum(v[2])};break;
-    case 'output':obj={model:model(v[1],v[4]||null,required(v[0],'chủng loại')),qty:excelNum(v[2]),shift:indexes[5]<0?'':lookup('shifts',required(v[3],'ca'))};break;
+    case 'output':{
+     const category=lookup('categories',required(v[2],'chủng loại'));
+     obj={model:model(v[1],v[0]||null),category,qty:excelNum(v[3]),shift:v[4]?lookup('shifts',v[4]):''};
+     break;
+    }
+    case 'settledOutput':obj={qty:excelNum(v[0])};break;
     case 'st':obj={shift:lookup('shifts',v[0]),model:model(v[1]),efficiency:excelNum(v[2])};break;
    }
    return mRecord(kind,{year,month,...obj},c);
@@ -1869,14 +1904,16 @@ monthUpload.addEventListener('change',async e=>{
   if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
   const rows=await xlsxRows(file);
   if(cloudBusy||sourceData!==data||c!==mPlant()||kind!==monthlyKind)throw Error('Nhà máy hoặc nhóm chỉ số đã thay đổi. Hãy chọn lại tệp.');
-  const warnings={blankExpense:0};
+  const warnings={blankExpense:0,missingWorking:[]};
   const parsed=importMonthRows(kind,rows,c,warnings);
   const {kept:records,duplicates}=kind==='settledRevenue'?distinctAccounting(parsed,new Set(monthly().rows.filter(r=>r.type===kind&&r.company===c).map(accountingKey))):{kept:parsed,duplicates:[]};
   const skipped=(duplicates.length?' Đã bỏ qua '+num(duplicates.length)+' dòng trùng.':'')+
-   (warnings.blankExpense?' Lưu ý: Bỏ qua '+num(warnings.blankExpense)+' dòng chi phí có ô Giá trị trống.':'');
+   (warnings.blankExpense?' Lưu ý: Bỏ qua '+num(warnings.blankExpense)+' dòng chi phí có ô Giá trị trống.':'')+
+   (warnings.blankSettledOutput?' Lưu ý: Bỏ qua '+num(warnings.blankSettledOutput)+' dòng chưa có sản lượng kế toán chốt.':'')+
+   (warnings.missingWorking.length?' Cảnh báo: Bỏ qua '+num(warnings.missingWorking.length)+' dòng thiếu Working (dòng '+warnings.missingWorking.slice(0,10).join(', ')+(warnings.missingWorking.length>10?', …':'')+').':'');
   if(!records.length){say(skipped.trim()||'Tệp không có dòng phát sinh cần nhập.');return}
   const existing=monthly().rows;
-  const replaced=['expense','unplan'].includes(kind)?replaceableMonthlyRows(existing,records,c,kind,fullExpenseYear):[];
+  const replaced=['expense','unplan','output','settledOutput'].includes(kind)?replaceableMonthlyRows(existing,records,c,kind,fullExpenseYear):[];
   const action=replaced.length
    ?'Thay '+num(replaced.length)+' dòng '+monthlyKinds[kind]+' đang lưu bằng '+num(records.length)+' dòng từ Excel cho '+companyName(c)+'? '+(fullExpenseYear?'Thay toàn bộ chi phí của các năm có dữ liệu hợp lệ trong Excel, kể cả tháng ngoài file.':'Chỉ thay các tháng có dòng hợp lệ trong tệp.')
    :'Thêm '+num(records.length)+' dòng '+monthlyKinds[kind]+' vào '+companyName(c)+'?';
@@ -2022,7 +2059,7 @@ function annualRows(c,year,through){
 function factoryEvaluation(c,year,through){
  const rows=annualRows(c,year,through);
  const results=monthly().targets.filter(t=>t.company===c&&t.year===year).map(t=>({t,...targetEvaluation(t,rows)}));
- const rated=results.filter(r=>r.t.use==='rank'&&!customMetric(r.t.key)?.archived);
+ const rated=results.filter(r=>r.t.use==='rank'&&overviewKeys.includes(r.t.key));
  const done=rated.filter(r=>r.hit).length;
  const hasData=rated.some(r=>r.actual!==null);
  return {c,results,rated,done,score:rated.length&&hasData?10*done/rated.length:null};
@@ -2066,10 +2103,9 @@ function mobileKpiValue(key,value){
 function overviewSections(rows){
  const groups=[
   ['Sản lượng',['output','settledOutput']],
-  ['Doanh thu, chi phí và lợi nhuận',['revenue','expense','profit','profitMargin']],
-  ['Hiệu suất và nhân lực',['st','stA','stC','people','attendance']],
-  ['Chất lượng và tổn thất',['unplan','pending','iqc','oqc']],
-  ['Chỉ số bổ sung',measureOptions().filter(([key])=>key.startsWith('custom:')).map(([key])=>key)]
+  ['Doanh thu, chi phí và lợi nhuận',['revenue','expense','profit']],
+  ['Nhân lực',['people']],
+  ['Chất lượng và tổn thất',['unplan','pending']]
  ];
  return groups.filter(([,keys])=>keys.length).map(([label,keys])=>'<section class="overview-group"><h2>'+esc(label)+'</h2><div class="tiles kpi-overview">'+kpiReportCards(rows,keys)+'</div></section>').join('');
 }
@@ -2271,7 +2307,7 @@ function restoreCloudView(user){
   if(Number.isInteger(prefs.reportYear)&&prefs.reportYear>=1900&&prefs.reportYear<=9999)reportYear=prefs.reportYear;
   if(Number.isInteger(prefs.reportMonth)&&prefs.reportMonth>=0&&prefs.reportMonth<=12)reportMonth=prefs.reportMonth;
   if(Object.hasOwn(monthlyKinds,prefs.monthlyKind))monthlyKind=prefs.monthlyKind;
-  if(['report','input','master','catalog'].includes(prefs.monthlyTab))monthlyTab=prefs.monthlyTab;
+  if(['report','input','master','catalog'].includes(prefs.monthlyTab))monthlyTab=prefs.monthlyTab==='report'?'report':'master';
   view=monthlyTab==='report'?'overview':'settings';
  }else{
   const latest=latestMonthlyRow('settledRevenue');
